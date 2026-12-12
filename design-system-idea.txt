@@ -1,0 +1,26 @@
+Triển khai hệ thống theo assesment.
+
+Thiết kế ban đầu của tôi:
+
+Thành phần:
+- MediaMTX sẽ đóng vai trò là nguồn phát RTSP.
+- Python Backend có vai trò quản lý CRUD đăng kí cammer, quản lý luồng stream video qua webrtc
+- Database: sqlite -> lựa chọn này vì chạy local dựng nhẹ và không có yêu cầu chi tiết trong đề bài
+- FE: ReactJS -> vai trò hiển thị live video, cấu hình camera các tính năng cần hiển thị trong đề bài assesment.md
+- Decoding sử dụng chuẩn h.264 của linux vì hầu như video ở chuẩn này giúp CPU giảm lượng tính toán.
+- Treamming framework: GSStream với python binding.
+- Deployment: Docker -> isolated với máy local hiện tại.
+
+
+Thiết kế luồng stream:
+
+Python Backend: nhận request /stream/<stream_id> từ client qua websocket.
+-> tìm kiếm path và RTSP url từ db sau đó nối thành rtsp url rồi truyền xuống GStreamer như một worker để xử lý stream này.
+-> Khi GStreammer worker (multiprocesing) nhận cấu luống stream và webrtc thông tin cần thiết để handshake với client để giao tiếp webrtc trực tiếp mà không qua mainthread của backend
+
+Câu hỏi:
+- Thiết kế như vậy đang những hạn chế như thế nào?
+
+Những phần cần brainstorm tiếp:
+- sử dung websocket cho việc cập nhật trạng thái của camera khi GStreamer được lắng nghe trong bus
+- lấy metric về CPU, RAM của server.

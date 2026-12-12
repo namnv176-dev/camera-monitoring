@@ -221,3 +221,41 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific rules ----
+# Secrets: only the *.example templates are tracked
+.env
+.env.*
+!.env.example
+
+# Dependencies and virtualenvs
+node_modules/
+.venv/
+venv/
+
+# Build and cache artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+.vite/
+
+# Sample footage (~360MB): too large for git and not source code.
+# Streams are generated from video/*.mp4 by the Makefile, so keep the folder local.
+video/*.mp4
+
+# Runtime state written by `make stream` (pid/log files)
+.run/
+
+# Local/IDE state
+.idea/
+.vscode/
+.claude/
+*.log
+.DS_Store
+
+# The Python template ignores lib/, but frontend/src/lib holds app source
+!frontend/src/lib/

@@ -1,0 +1,13 @@
+# Opt-in VA-API (Intel) hardware encoding for the media engine.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.va.yml --profile backend up
+#   docker compose -f docker-compose.yml -f docker-compose.va.yml --profile backend run --rm --no-deps \
+#       -e MEDIA_ENABLED=false -e MEDIA_TEST_ENCODER=va backend uv run --no-sync pytest -q tests/media
+#
+# A separate file rather than `devices:` in docker-compose.yml: Docker refuses to start a container whose
+# device path does not exist, so hosts without a GPU (CI, macOS) would lose the backend service. The
+# image already carries the Intel VA driver; without this mapping MEDIA_ENCODER=auto falls back to x264.
+services:
+  backend:
+    devices:
+      - /dev/dri:/dev/dri

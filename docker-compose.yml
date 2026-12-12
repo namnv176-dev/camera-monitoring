@@ -1,0 +1,62 @@
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    network_mode: host
+    environment:
+      MTX_RTSPADDRESS: "127.0.0.1:8554"
+      MTX_RTSPTRANSPORTS: tcp
+      MTX_API: "yes"
+      MTX_APIADDRESS: "127.0.0.1:9997"
+      MTX_LOGLEVEL: debug
+      MTX_HLS: "no"
+      MTX_MOQ: "no"
+      MTX_RTMP: "no"
+      MTX_SRT: "no"
+      # WebRTC (WHEP) is on so the FE can play MediaMTX paths directly while the
+      # BE stream layer (API-11) does not exist yet. HTTP signaling stays on
+      # loopback (the Vite dev server proxies it); media goes over UDP :8189.
+      MTX_WEBRTC: "yes"
+      MTX_WEBRTCADDRESS: "127.0.0.1:8889"
+      MTX_WEBRTCLOCALUDPADDRESS: ":8189"
+    # ports:
+    #   - "9997:9997"
+    #   - "8554:8554"
+
+  # Backend with GStreamer + PyGObject (see backend/Dockerfile). Behind a profile so `make up` keeps
+  # starting only MediaMTX + Postgres and does not clash with `make be-dev` on port 8000.
+  backend:
+    # profiles: ["backend"]
+    build: ./backend
+    image: orbro-backend:dev
+    # Host networking: Postgres/MediaMTX are reached on 127.0.0.1 exactly as from host dev, and the
+    # future WebRTC media (ICE over UDP) needs no port mapping.
+    network_mode: host
+    env_file: backend/.env
+    environment:
+      MEDIA_ENABLED: "true"
+    volumes:
+      # Live source for --reload. The venv lives in /opt/venv, so a host backend/.venv is ignored.
+      - ./backend:/app
+    command: ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--reload", "--host", "127.0.0.1", "--port", "8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-orbro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orbro}
+      POSTGRES_DB: ${POSTGRES_DB:-orbro}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
