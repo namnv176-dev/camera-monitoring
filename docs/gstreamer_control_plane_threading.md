@@ -1,367 +1,124 @@
-# Control Plane ↔ GStreamer Threading Design (asyncio + GLib MainLoop)
+# Control Plane ↔ GStreamer Threading (asyncio + GLib MainLoop)
 
-> **Version:** 1.0 — Architecture proposal  
-> **Date:** 12/12/2026  
-> **Scope:** How the FastAPI/asyncio main process drives the GStreamer data plane described in [gstreamer_multicamera_webrtc_architecture.md](gstreamer_multicamera_webrtc_architecture.md) without either side blocking the other.  
-> **Topology:** One process, two loops on two threads: asyncio on the main thread, `GLib.MainLoop` on a dedicated thread.  
-> **Status:** `GstBridge`, `MediaService` (op queue, event consumer, heartbeat watchdog) and lifespan wiring are implemented in [backend/app/media/](../backend/app/media/) and run in the Docker image (`make be-docker-up`). `MediaEngine` builds the real graph (SourceBin + Raw Tee, per-track TrackBin, one `webrtcbin` per session) and every rule in §3.2/§8 is enforced by tests in `backend/tests/media/` (GLib-thread spy, import-boundary and plain-data checks). Still open: `ws.py` and the camera service are not wired to `MediaService` (no browser reaches the engine yet). Soak and benchmark numbers are in the architecture doc §8–§9.
+> **Date:** 2026-12-12.
+> **Scope:** how the FastAPI/asyncio process drives the GStreamer data plane ([gstreamer_multicamera_webrtc_architecture.md](gstreamer_multicamera_webrtc_architecture.md), the **stream doc**) without either side blocking the other. One process, two loops on two threads.
+> **Status:** implemented in [backend/app/media/](../backend/app/media/) (`bridge.py`, `service.py`, `engine.py`) and wired into the FastAPI lifespan, REST and `/ws`. The rules in §3 are enforced by tests in `backend/tests/media/`: a GLib-thread spy, an import-boundary test (only the engine imports `Gst`), and plain-data checks on everything that crosses the bridge.
 
 ## 1. Problem
 
-The backend main process runs FastAPI on asyncio (REST, the WebSocket hub, signaling, DB access). GStreamer needs a running GLib main loop for bus watches, GLib timeouts and the callbacks that drive graph mutation. Each of the two loops owns its thread and blocks inside `run()`, so they cannot share one thread without one of them starving.
+FastAPI runs on asyncio. GStreamer needs a running `GLib.MainLoop` for bus watches, timeouts and graph callbacks. Both loops block inside `run()`, so they need separate threads, and neither may block the other, in normal operation or on error paths. Multi-step graph mutations must not race.
 
-Requirements:
+There are three kinds of threads, not two:
 
-- Neither loop may block the other, in normal operation or on error paths.
-- The main process controls the pipeline through a small, awaitable API (subscribe, unsubscribe, reconfigure, signaling) and receives state changes as events.
-- Graph mutations (stream doc §6.1–6.3) must not race with each other.
-
-### 1.1 Threads in play
-
-The design has to handle three kinds of threads, not two:
-
-| Thread | Runs | May touch `Gst.*` objects |
+| Thread | Runs | May touch `Gst.*` |
 |---|---|---|
-| **asyncio thread** (main) | FastAPI, WS hub, signaling, DB, metrics | No; holds IDs and DTOs only |
-| **GLib thread** (one, dedicated) | `GLib.MainLoop.run()`, bus watch, `timeout_add`, all graph mutation | Yes, exclusively |
-| **GStreamer streaming threads** (many, created by GStreamer) | Data flow, pad probes, `pad-added`, `on-negotiation-needed`, `on-ice-candidate`, `GstPromise` reply callbacks | Only to read their own arguments; then post work and return |
+| **asyncio** (main) | FastAPI, WS hub, signaling, DB, metrics | No; IDs and plain DTOs only |
+| **GLib** (one, dedicated) | `MainLoop.run()`, bus watch, timeouts, all graph mutation | Yes, exclusively |
+| **GStreamer streaming threads** (many) | Data flow, pad probes, `pad-added`, `webrtcbin` signals, promise callbacks | Only to read their own arguments, then post and return |
 
-The third kind is the one most designs overlook: many signals and callbacks fire on threads that belong to neither loop, so they can't do loop work directly.
+The third kind is easy to overlook: many callbacks fire on threads that belong to neither loop.
 
 ```mermaid
 flowchart LR
     subgraph AIO[asyncio thread]
-        WS[WS handler / REST]
-        MS[MediaService]
-        EV[Event consumer]
-        WS --> MS
+        MS[MediaService<br/>op queues, revisions]
+        EC[Event consumer]
+        ST[Stats reader 1 s]
+        WD[Heartbeat watchdog]
     end
     subgraph GL[GLib thread]
-        ML[GLib.MainLoop]
         ME[MediaEngine]
-        BUS[Bus watch]
-        HB[Heartbeat timeout]
-        ML --> ME
-        ML --> BUS
-        ML --> HB
+        TK[Heartbeat 500 ms,<br/>source watchdog 1 s]
     end
-    subgraph ST[GStreamer streaming threads]
+    subgraph SX[Streaming threads]
         PR[Pad probes]
-        WR[webrtcbin signals / promise callbacks]
-        PA[pad-added]
+        WR[webrtcbin signals,<br/>promise callbacks, pad-added]
     end
-    MS ==>|bridge.call: GLib.idle_add + Future| ME
-    ME -.->|Future result| MS
-    ME ==>|post_event: call_soon_threadsafe| EV
-    WR ==>|GLib.idle_add: hop to GLib thread| ME
-    PA ==>|GLib.idle_add| ME
-    PR -.->|O1 counters / timestamps| ME
-    EV --> HUB[Hub / StatusRegistry]
+    MS ==>|"bridge.call: idle_add + Future"| ME
+    ME ==>|"post_event: call_soon_threadsafe"| EC
+    ME -->|latest-value stats cells| ST
+    WR ==>|idle_add| ME
+    PR -.->|O 1 counters, timestamps| ME
+    TK -.->|last_tick| WD
 ```
 
 ## 2. Decision: the GLib thread exclusively owns the pipeline
 
-All work that reads or changes the GStreamer graph runs on the GLib thread. This includes building and linking bins, requesting and releasing pads, `set_state`, emitting `create-offer` / `set-remote-description`, and updating `capsfilter` caps or encoder bitrate. The GLib thread works as an actor, and its main loop is the mailbox.
+Every read or change of the graph runs on the GLib thread: building and linking bins, requesting pads, `set_state`, `create-offer`, `set-remote-description`, caps and bitrate changes. The GLib thread is an actor and its main loop is the mailbox.
 
-Why:
+- **No locks around the graph.** Single GStreamer calls are thread-safe, but a subscribe (request pads, link, sync state, probe) is not atomic. One thread serializes such sequences for free.
+- **Bus watches and timeouts already run there**, so source state, watchdog and commands share one consistent view.
+- **asyncio never holds `Gst.*` objects**, only IDs and DTOs. This rules out coroutines touching half-built bins and keeps the API transport-agnostic (§6).
 
-- **No locks around the graph.** A subscribe is a multi-step sequence: request pads, link, sync state, probe. Individual GStreamer calls are thread-safe, but a sequence of them is not atomic. Running every sequence on one thread serializes them for free.
-- **Bus watches and GLib timeouts already run there**, so source state, watchdog checks and command handling share one consistent view of the graph.
-- **The asyncio side never holds `Gst.*` objects.** It works with `source_id`, `session_id`, `subscription_id`, `config_revision` and plain DTOs. This removes a whole class of bugs where a coroutine touches a half-built bin. It also keeps the API transport-agnostic (§7).
+Options rejected: running asyncio on top of GLib (uvicorn owns its loop, often uvloop, and one thread would let a slow handler stall media control); polling the bus from an executor (loses GLib timeouts, still leaves streaming-thread callbacks unsolved); calling GStreamer directly from coroutines (multi-step mutations race with bus handlers).
 
-## 3. Is "dispatch" the right approach?
+## 3. Dispatch rules
 
-**Yes, if the dispatch is two-way, carries results and never blocks either side.** A naive `GLib.idle_add(fn)` that fires and forgets is not enough.
-
-### 3.1 Options considered
-
-| Option | Verdict | Reason |
-|---|---|---|
-| **Two-way dispatch bridge**: asyncio → GLib via `GLib.idle_add` + `Future`; GLib/streaming → asyncio via `loop.call_soon_threadsafe` | **Chosen** | Each loop keeps its own thread. Commands are serialized on the GLib thread and results/errors come back as awaitables. Works unchanged with uvicorn/uvloop |
-| One loop for both: asyncio on top of GLib (`gi.events.GLibEventLoopPolicy`, PyGObject ≥ 3.50) | Rejected | uvicorn creates and owns its event loop (often uvloop), so swapping the policy is fragile. On a single thread, a slow request handler stalls media control and vice versa |
-| No MainLoop; poll the bus with `timed_pop` from an executor | Rejected | Loses GLib timeouts/watches, adds polling latency, and still leaves the streaming-thread callbacks unsolved |
-| Call GStreamer directly from coroutines | Rejected | Multi-step graph mutations interleave with bus handlers and other coroutines, so they race; every bin would need ad-hoc locking |
-
-### 3.2 Pitfalls of naive dispatch and the rules that fix them
+Dispatch must be two-way, carry results, and never block either side.
 
 | # | Pitfall | Rule |
 |---|---|---|
-| 1 | An `idle_add` callback that returns `None`/`True` is rescheduled forever, so a command runs repeatedly | Dispatch wrappers always return `GLib.SOURCE_REMOVE`; handlers never return booleans meant for GLib |
-| 2 | Fire-and-forget loses results and exceptions (PyGObject prints them to stderr and continues) | Each command carries a `concurrent.futures.Future`; the asyncio side awaits `asyncio.wrap_future(f)` with a timeout. Signal handlers are wrapped in `try/except` that logs and posts an `error` event |
-| 3 | Deadlock: the GLib thread waits on asyncio while asyncio waits on GLib | **Never block on the other loop.** No `future.result()` on the GLib thread, no `run_coroutine_threadsafe(...).result()`, no `get_state(Gst.CLOCK_TIME_NONE)`. Cross-thread communication is post-only in both directions |
-| 4 | Streaming-thread callbacks doing real work: linking pads in `pad-added`, building SDP inside a promise callback | Streaming-thread callbacks only copy their arguments and post: `GLib.idle_add` to continue graph work, or `call_soon_threadsafe` for a pure event. Pad probes stay O(1) (update a timestamp or counter) because they run per buffer and hold the GIL |
-| 5 | Command starvation: `idle_add` defaults to `PRIORITY_DEFAULT_IDLE`, below bus watches, so a chatty bus delays commands | Dispatch commands at `GLib.PRIORITY_DEFAULT` so they interleave fairly with bus messages |
-| 6 | Flooding: UI resizes or a reconnect storm queue thousands of commands | Coalesce on the asyncio side (latest-wins per subscription, §4.4). Cap pending commands per worker and reject with a busy error when the cap is exceeded |
-| 7 | Ordering across multi-step operations: negotiation spans several callbacks, so FIFO dispatch alone does not keep it consistent | `idle_add` at equal priority is FIFO for single commands. Multi-step flows are serialized per session by the asyncio-side state machine (stream doc §6.4): one in-flight operation per subscription, later ones queued or coalesced |
-| 8 | Wrong main context: bus watches or sources attached to a context nobody iterates | The GLib thread runs the **default** `GLib.MainContext`, and nothing else in the process iterates it. `bus.add_signal_watch()` is called from inside the GLib thread |
-| 9 | GIL contention: Python work on either thread delays the other | Keep GLib-thread handlers short: no JSON encoding, DB, logging bursts or sleeps. Do serialization and I/O on asyncio. The GLib loop releases the GIL while it waits for events |
-| 10 | Calling `call_soon_threadsafe` after the asyncio loop has closed raises `RuntimeError` during shutdown | `post_event` checks a `closing` flag and suppresses that error; shutdown order is fixed (§5) |
+| 1 | An `idle_add` callback returning `True`/`None` reruns forever | Dispatch wrappers always return `GLib.SOURCE_REMOVE` |
+| 2 | Fire-and-forget loses results and exceptions | Each command carries a `concurrent.futures.Future`; asyncio awaits it with a timeout. Signal handlers are wrapped and post an `error` event |
+| 3 | Deadlock: each loop waits on the other | **Never block on the other loop**: no `.result()` across threads, no `run_coroutine_threadsafe(...).result()`, no `get_state(CLOCK_TIME_NONE)` |
+| 4 | Real work in streaming-thread callbacks (linking in `pad-added`, SDP in a promise callback) | Copy the arguments and post: `idle_add` for graph work, `call_soon_threadsafe` for events. Probes stay O(1) |
+| 5 | Commands starved by bus traffic (`idle_add` defaults to idle priority) | Dispatch at `GLib.PRIORITY_DEFAULT` |
+| 6 | Flooding from UI resizes or reconnect storms | Coalesce per subscription (latest wins, §4.3); at most 256 pending commands, beyond that reject as busy |
+| 7 | Multi-step flows (negotiation) span several callbacks | One in-flight operation per subscription, serialized on the asyncio side; revisions mark stale results |
+| 8 | Bus watch attached to a context nobody iterates | The GLib thread runs the default `MainContext`; the bus watch is attached from that thread |
+| 9 | GIL contention | No JSON, DB, logging bursts or sleeps on the GLib thread; all I/O on asyncio |
+| 10 | `call_soon_threadsafe` after the asyncio loop closed | `post_event` checks a closing flag and suppresses the error |
+| 11 | A timed-out command may still run | Timeout is not cancellation once started: commands are idempotent or roll back on their own |
 
-## 4. Component design
+## 4. Components
 
-```mermaid
-flowchart TB
-    subgraph AIO[asyncio thread]
-        WS[api/ws.py: watch / unwatch / set_fps / signal]
-        REST[REST: camera CRUD]
-        MS[MediaService - async facade]
-        OPS[Per-subscription op queue / state machine]
-        EC[Event consumer task]
-        STATS[Stats snapshot reader]
-        HUB[Hub]
-        SR[StatusRegistry]
-        WS --> MS
-        REST --> MS
-        MS --> OPS
-        EC --> HUB
-        EC --> SR
-        STATS --> HUB
-    end
-    subgraph BR[GstBridge]
-        CALL[call fn, args, timeout]
-        POST[post_event]
-        CELL[Latest-value stats cells]
-    end
-    subgraph GL[GLib thread]
-        ME[MediaEngine]
-        SRC[SourceBins + bus]
-        TRK[TrackBins]
-        RTC[webrtcbin sessions]
-        ME --> SRC
-        ME --> TRK
-        ME --> RTC
-    end
-    OPS --> CALL --> ME
-    ME --> POST --> EC
-    ME --> CELL --> STATS
-```
+### 4.1 `GstBridge`: the only cross-thread channel
 
-### 4.1 `GstBridge`
-
-`GstBridge` owns the GLib thread and is the **only** cross-thread channel.
-
-- `start()` / `stop()`: thread and loop lifecycle (§5).
-- `async call(fn, *args, timeout) -> result` (asyncio → GLib): schedules `fn(*args)` on the GLib thread and returns its result, or raises its exception. On timeout the caller gets `TimeoutError`. If the command has not started yet, it is cancelled. If it has started, it finishes and its result is discarded, so commands must be idempotent or roll back on their own.
-- `post_event(event)` (GLib or streaming thread → asyncio): enqueues a lifecycle event (`source_state`, `track_state`, `sdp_offer`, `ice_candidate`, `error`). Lifecycle events are never dropped. Their rate is bounded by the number of entities, not by frames.
-- `publish_stats(key, value)`: overwrites a latest-value cell (fps, bitrate, last frame time per source and track). The asyncio side reads the cells on its own cadence (e.g. the existing 1 s metrics tick). High-frequency data therefore never queues up and cannot crowd out lifecycle events.
-- `glib_thread_id` + `assert_glib_thread()`: debug guard called at the top of every `MediaEngine` method.
+- `async call(fn, *args, timeout=5.0)`: schedules `fn` on the GLib thread via `idle_add(PRIORITY_DEFAULT)` and returns its result or raises its exception. A command not yet started when the timeout fires is cancelled.
+- `post_event(event)`: from the GLib or a streaming thread to the asyncio event queue. Lifecycle events (source/track/session state, offers, ICE, errors) are never dropped; their rate is bounded by entity count, not frames.
+- `publish_stats(key, value)`: overwrites a latest-value cell (FPS, bitrate, last frame time). asyncio reads the cells on its 1 s tick, so high-rate data never queues and cannot crowd out lifecycle events.
+- `assert_glib_thread()`: guard at the top of every engine method.
 
 ### 4.2 `MediaEngine` (GLib thread only)
 
-`MediaEngine` holds the pipeline, the SourceBins (stream doc §4.1), the TrackBins (§4.2), the webrtcbin sessions (§5) and the encode budget accounting (§4.4). Its methods are plain synchronous functions that `bridge.call` runs, for example `build_track(...)`, `remove_track(...)`, `apply_track_config(...)`, `set_remote_description(...)`, `add_ice_candidate(...)`, `teardown()`. It is the only module allowed to import `Gst`.
-
-Callbacks it registers follow rule 4:
-
-- `pad-added` (rtspsrc) → `GLib.idle_add(self._link_source_pad, source_id, pad)`.
-- `on-negotiation-needed` → `GLib.idle_add(self._create_offer, session_id)`.
-- `Gst.Promise` reply (offer created) → `GLib.idle_add(self._on_offer_created, session_id, offer)` → `set-local-description` on the GLib thread → `bridge.post_event(sdp_offer)`.
-- `on-ice-candidate` → `bridge.post_event(ice_candidate)` directly, because it carries data only and needs no graph work.
-- Pad probes → update `last_frame_ts`/counters. A GLib `timeout_add(1000)` on the GLib thread turns these into `source_state` transitions ("no frame within T" → RECONNECTING) and stats cells.
+Holds the pipeline, SourceBins, TrackBins, sessions and the budget. Its methods are synchronous functions run by `bridge.call`: `add_source`, `update_source`, `remove_source`, `build_track`, `remove_track`, `apply_track_config`, `set_remote_description`, `add_ice_candidate`, `close_session`, `teardown`. It is the only module that imports `Gst`. Its callbacks follow rule 4: `pad-added`, `on-negotiation-needed` and promise replies hop to the GLib thread with `idle_add`; `on-ice-candidate` posts its event directly; probes update timestamps and counters, which a 1 s GLib timeout turns into source state changes and stats cells.
 
 ### 4.3 `MediaService` (asyncio facade)
 
-`MediaService` is the API the rest of the backend uses. It maps the message types already reserved in [backend/app/api/ws.py](../backend/app/api/ws.py):
+The API the rest of the backend uses:
 
-| WS message | `MediaService` method | GLib-side command |
+| Caller | `MediaService` | Engine command |
 |---|---|---|
-| `watch` | `subscribe(session_id, source_id, track_config)` | budget reserve + `build_track` |
-| `unwatch` | `unsubscribe(subscription_id)` | `remove_track` |
-| `set_fps` (generalized to a track config) | `set_track_config(subscription_id, config)` | `apply_track_config` |
-| `signal` (answer / ICE) | `apply_answer(...)` / `add_ice(...)` | `set_remote_description` / `add_ice_candidate` |
+| `POST /api/stream/{camera_id}` | `open_track` / `subscribe` | budget reserve + `build_track` |
+| `DELETE /api/stream/{camera_id}` | `unsubscribe` | `remove_track` |
+| `PATCH /api/stream/{camera_id}` | `set_track_config` | `apply_track_config` |
+| WS `signal` (answer / ICE) | `apply_answer` / `add_ice` | `set_remote_description` / `add_ice_candidate` |
+| WS close | `close_session` | `close_session` |
+| Camera create / update / delete | `add_source` / `update_source` / `remove_source` | same |
 
-It also runs the **event consumer task**, which reads lifecycle events and forwards them. `source_state` goes to `StatusRegistry.set()` ([backend/app/services/status.py](../backend/app/services/status.py)) and to `Hub.broadcast`. `sdp_offer`/`ice_candidate` go to `Hub.send` for the owning session. Camera log rows go to the DB, which is only ever written from asyncio.
+Per subscription, at most one engine command is in flight. Meanwhile a new `set_track_config` **replaces** the pending one (latest wins: 20 rapid calls → 1 apply), and an `unsubscribe` cancels pending reconfigurations and runs after the in-flight command. `config_revision` and `negotiation_revision` are assigned here.
 
-### 4.4 Serialization and coalescing on the asyncio side
+The **event consumer** task turns lifecycle events into `StatusRegistry` updates, `Hub` broadcasts, `camera_logs` rows (the DB is written only from asyncio) and per-session signaling messages.
 
-Each subscription has at most one in-flight GLib command. While one is in flight:
+### 4.4 Reconnect stays on the GLib side
 
-- A new `set_track_config` **replaces** the pending config (latest-wins). When the in-flight command completes, only the latest pending config is dispatched. This implements the debounce rule from stream doc §6.3 without adding entries to the GLib queue.
-- An `unsubscribe` cancels any pending (not yet dispatched) reconfiguration and runs after the in-flight command.
-- `config_revision` / `negotiation_revision` are assigned here, so stale results arriving late are recognized and ignored.
+A bus error or "no frame for 5 s" moves the source to RECONNECTING and schedules the backoff as a GLib timeout; the rebuild also runs there. Only the state events go to asyncio. Recovery therefore does not depend on the control plane being responsive.
 
-### 4.5 Sequence: subscribe
+## 5. Lifecycle and liveness
 
-```mermaid
-sequenceDiagram
-    participant C as Browser
-    participant A as asyncio: WS + MediaService
-    participant B as GstBridge
-    participant G as GLib thread: MediaEngine
-    participant W as webrtcbin streaming thread
-    C->>A: watch(source_id, track_config)
-    A->>B: await call(build_track, ...)
-    B->>G: idle_add(PRIORITY_DEFAULT)
-    G->>G: reserve budget, build TrackBin, link, sync state
-    G-->>B: Future.set_result(subscription_id)
-    B-->>A: subscription_id
-    W->>G: on-negotiation-needed → idle_add(create_offer)
-    G->>W: emit create-offer (Gst.Promise)
-    W->>G: promise reply → idle_add(on_offer_created)
-    G->>G: set-local-description, read MID mapping
-    G->>B: post_event(sdp_offer, mapping, revision)
-    B->>A: call_soon_threadsafe → event queue
-    A->>C: SDP offer + MID mapping
-    C->>A: signal(answer)
-    A->>B: await call(set_remote_description, ...)
-    W-->>B: on-ice-candidate → post_event
-    B-->>A: ICE candidates → Browser
-```
+**Startup** (FastAPI lifespan, after `Hub` and `StatusRegistry`): `Gst.init` on the main thread → start the bridge thread → `call(engine.start)` (pipeline, bus watch, PLAYING) → start the event consumer and heartbeat watchdog → `add_source` for each enabled camera in the DB → store `media_service` on `app.state`.
 
-### 4.6 Sequence: rapid FPS changes (coalescing)
-
-```mermaid
-sequenceDiagram
-    participant C as Browser
-    participant A as asyncio: MediaService
-    participant G as GLib thread
-    C->>A: set_fps 10 (rev 1)
-    A->>G: call(apply_track_config, rev 1)
-    C->>A: set_fps 15 (rev 2)
-    A->>A: pending = rev 2
-    C->>A: set_fps 25 (rev 3)
-    A->>A: pending = rev 3 (rev 2 dropped)
-    G-->>A: rev 1 applied
-    A->>G: call(apply_track_config, rev 3)
-    G-->>A: rev 3 applied
-    A->>C: track_state ACTIVE, effective config rev 3
-```
-
-### 4.7 Sequence: source failure
-
-```mermaid
-sequenceDiagram
-    participant S as rtspsrc / decoder
-    participant G as GLib thread
-    participant A as asyncio: event consumer
-    participant H as Hub / StatusRegistry / DB
-    S->>G: bus ERROR or no frame within T (watchdog timeout)
-    G->>G: source state → RECONNECTING, schedule backoff timeout
-    G->>A: post_event(source_state RECONNECTING)
-    A->>H: StatusRegistry.set, Hub.broadcast, camera_logs row
-    G->>G: backoff fires: rebuild SourceBin
-    G->>A: post_event(source_state ONLINE)
-    A->>H: update status and uptime
-```
-
-Reconnect backoff runs on GLib timeouts, not on asyncio. This keeps recovery inside the thread that owns the graph and means it does not depend on the control plane being responsive.
-
-### 4.8 Bridge sketch
-
-Illustrative only. It shows the mechanics the rules above require, not production code.
-
-```python
-import asyncio
-import concurrent.futures
-import threading
-import time
-
-from gi.repository import GLib
-
-
-class GstBridge:
-    def __init__(self, aio_loop: asyncio.AbstractEventLoop) -> None:
-        self._aio_loop = aio_loop
-        # Default context on purpose: nothing else in the process iterates it, and
-        # bus.add_signal_watch() / GLib.idle_add() attach to it without extra plumbing.
-        self._glib_loop = GLib.MainLoop()
-        self._thread = threading.Thread(target=self._run, name="glib-main", daemon=True)
-        self.events: asyncio.Queue = asyncio.Queue()  # lifecycle only; stats use cells
-        self.last_tick = 0.0
-        self._accepting = False
-        self._closing = False
-
-    def start(self) -> None:
-        self._accepting = True
-        self._thread.start()
-
-    def _run(self) -> None:
-        self.glib_thread_id = threading.get_ident()
-        # Heartbeat measures loop responsiveness, not stream health: a stuck GStreamer call
-        # on this thread stops the ticks, which is what the asyncio watchdog needs to see.
-        GLib.timeout_add(500, self._tick)
-        self._glib_loop.run()
-
-    def _tick(self) -> bool:
-        self.last_tick = time.monotonic()
-        return GLib.SOURCE_CONTINUE
-
-    async def call(self, fn, *args, timeout: float = 5.0):
-        if not self._accepting:
-            raise RuntimeError("media engine is not accepting commands")
-        cf: concurrent.futures.Future = concurrent.futures.Future()
-
-        def invoke() -> bool:
-            # False means the asyncio side already timed out and cancelled: skip the work.
-            if cf.set_running_or_notify_cancel():
-                try:
-                    cf.set_result(fn(*args))
-                except BaseException as exc:  # surface every failure to the awaiting caller
-                    cf.set_exception(exc)
-            return GLib.SOURCE_REMOVE  # returning True/None would re-run the command forever
-
-        # PRIORITY_DEFAULT (not the idle default) so commands are not starved by bus traffic.
-        GLib.idle_add(invoke, priority=GLib.PRIORITY_DEFAULT)
-        # wait_for cancels the wrapped future on timeout; that cancels cf if still queued.
-        return await asyncio.wait_for(asyncio.wrap_future(cf), timeout)
-
-    def post_event(self, event) -> None:
-        """Callable from the GLib thread or any streaming thread; never blocks."""
-        if self._closing:
-            return
-        try:
-            self._aio_loop.call_soon_threadsafe(self.events.put_nowait, event)
-        except RuntimeError:  # asyncio loop already closed during shutdown
-            pass
-```
-
-## 5. Lifecycle integration
-
-Startup, inside the FastAPI `lifespan` in [backend/app/main.py](../backend/app/main.py), after `Hub` and `StatusRegistry` are created:
-
-1. `Gst.init(None)` once, on the main thread, before any GStreamer use.
-2. `bridge = GstBridge(asyncio.get_running_loop()); bridge.start()`.
-3. `await bridge.call(engine.start)`: create the pipeline, attach the bus watch from the GLib thread, set PLAYING.
-4. Start the event consumer task and the heartbeat watchdog task, then `await bridge.call(engine.add_source, ...)` for each enabled camera from the DB.
-5. Store `media_service` on `app.state`, as the code already does for `hub` and `status_registry`.
-
-Shutdown, in the `finally` block before `hub.close_all()`:
-
-1. Stop accepting commands and cancel pending coalesced operations.
-2. `await bridge.call(engine.teardown, timeout=T)`: set sources and sessions to NULL, release pads.
-3. `GLib.idle_add(glib_loop.quit)`, then `await asyncio.to_thread(thread.join, T)` so the join does not block the asyncio loop.
-4. Set `closing`. If the thread is still alive, log it loudly. The thread is a daemon so the process can still exit; a hung teardown is reported, not waited on forever.
-
-## 6. Liveness and failure handling
+**Shutdown:** stop accepting commands and drop pending ones → `call(engine.teardown)` with a timeout → quit the loop and join the thread via `asyncio.to_thread` with a timeout → set the closing flag. A hung teardown is logged, not waited on; the thread is a daemon, so the process can still exit.
 
 | Failure | Detection | Response |
 |---|---|---|
-| GLib thread stuck (a GStreamer call blocks, a handler loops) | asyncio watchdog: `now - bridge.last_tick > T` | Mark the media engine `STALLED`, reject new commands with an explicit error, broadcast a degraded state, expose it in health. Recovery is a process restart (see below) |
-| Single command slow or failing | `call()` timeout or exception | Error to that client only; the subscription state machine rolls back (stream doc §6.4) |
-| Source stalled (no frames) | Pad probe timestamps checked by a GLib `timeout_add` | Reconnect with backoff on the GLib thread; `source_state` events to asyncio (§4.7) |
-| Handler exception in a signal callback | `try/except` wrapper | Log + `error` event; the loop keeps running |
-| asyncio loop overloaded | Lifecycle queue size metric | Alert; stats are unaffected because they are latest-value cells |
+| GLib thread stuck | Heartbeat (500 ms) older than 3 s | Engine `STALLED`: media commands rejected with an explicit error, `media_state` broadcast; REST, status and WS keep working |
+| One command slow or failing | `call()` timeout or exception | Error to that client only; the track rolls back |
+| Source stalled | Probe timestamps checked by a GLib timeout | Reconnect with backoff on the GLib thread |
+| Exception in a signal handler | Wrapper | Logged, `error` event; the loop keeps running |
 
-**Limitation:** in a single process, a GStreamer call that hangs inside native code, such as `set_state(NULL)` on a stuck hardware decoder, cannot be interrupted or killed. The heartbeat detects it and the control plane stays responsive, so REST, status and the WebSocket keep working. The only reliable recovery is to restart the process, from a container restart policy or a supervisor. If this becomes frequent, move `MediaEngine` into worker processes, as [architecture.md](architecture.md) §6.2 describes.
+**Limitation:** a GStreamer call hung in native code (e.g. `set_state(NULL)` on a stuck decoder) cannot be interrupted in-process. The heartbeat detects it, but only a process restart recovers it. If this becomes frequent, move the engine into worker processes (§6).
 
-## 7. Forward compatibility: moving the engine out of process
+## 6. Moving the engine out of process
 
-`MediaService` talks to the engine only through `call(op, args) → result` and a stream of events whose payloads contain IDs and plain data. That contract is transport-agnostic. Replacing `GstBridge` with an IPC bridge to a worker process (pipe/socket + JSON) keeps `MediaService`, the WS protocol and the frontend unchanged. Inside the worker, the same bridge pattern connects the IPC reader to the worker's GLib loop. The rules in §3.2 are what make that move cheap: no `Gst.*` objects cross the boundary, and nothing waits synchronously across it.
-
-## 8. Rules checklist
-
-**Do**
-
-- Mutate the graph only on the GLib thread (`assert_glib_thread()` in every `MediaEngine` method).
-- Dispatch asyncio → GLib with `bridge.call(...)` and a timeout; dispatch GLib/streaming → asyncio with `post_event` or stats cells.
-- Return `GLib.SOURCE_REMOVE` from one-shot sources; dispatch commands at `PRIORITY_DEFAULT`.
-- In streaming-thread callbacks, copy the arguments, post, and return.
-- Serialize and coalesce per subscription on the asyncio side; tag work with revisions.
-- Attach the bus watch from the GLib thread; drive watchdogs and reconnect backoff with GLib timeouts.
-
-**Don't**
-
-- Hold or call `Gst.*` objects from coroutines.
-- Block on the other loop: no `.result()` across threads, no `run_coroutine_threadsafe(...).result()`, no `get_state(CLOCK_TIME_NONE)`.
-- Do I/O, DB writes, JSON encoding or sleeps on the GLib thread.
-- Put per-frame data on the lifecycle event queue.
-- Assume a timed-out command did not run; make commands idempotent or self-rolling-back.
+`MediaService` reaches the engine only through `call(op, args) → result` and a stream of plain-data events. Replacing `GstBridge` with an IPC bridge to worker processes (pipe or socket + JSON), each running the same engine for a subset of cameras, keeps `MediaService`, the REST/WS contract and the frontend unchanged. The rules in §3 make that move cheap: no `Gst.*` object crosses the boundary, and nothing waits synchronously across it.
