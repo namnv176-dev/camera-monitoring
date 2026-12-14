@@ -219,7 +219,7 @@ Intel Core i5-1145G7 laptop (4C/8T, Iris Xe), backend image. Sources: `door` (10
 
 ### 9.1 Soak (`tests/media/test_soak.py`, 600 s)
 
-4 cameras, 2 sessions, 8 tracks mixing LOW/MEDIUM/HIGH, production timings. Per-track results: [report.md §3.2](report.md#32-per-channel-fps-and-latency-600-s-soak). Worst 10 s FPS deviation ≤ 2.1%; 0 errors, failed tracks, reconnects or session drops.
+4 cameras, 2 sessions, 8 tracks mixing LOW/MEDIUM/HIGH, production timings. Per-track results: [results-and-operations.md §3.2](results-and-operations.md#32-per-channel-fps-and-latency-600-s-soak). Worst 10 s FPS deviation ≤ 2.1%; 0 errors, failed tracks, reconnects or session drops.
 
 **Memory target (< 20 MB growth) not met:** +21.4 MB and +33.5 MB in two runs (+3.75 to +4 MB/min). Attribution:
 

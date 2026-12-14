@@ -259,3 +259,6 @@ video/*.mp4
 
 # The Python template ignores lib/, but frontend/src/lib holds app source
 !frontend/src/lib/
+
+# Execution logs attached to the submission report are evidence, not runtime state
+!report/**/*.log

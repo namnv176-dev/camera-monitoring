@@ -1,0 +1,176 @@
+{
+  "cameras": [
+    {
+      "id": "01a273b7-ac1b-703f-b99e-389ac1fcd861",
+      "name": "Front door",
+      "path": "door",
+      "rtsp_url": "rtsp://127.0.0.1:8554",
+      "source_url": "rtsp://127.0.0.1:8554/door",
+      "fps": 30,
+      "resolution": "1920x1080",
+      "enabled": true,
+      "created_at": "2026-12-14T08:42:26.716094Z",
+      "updated_at": "2026-12-14T08:42:26.716094Z"
+    },
+    {
+      "id": "01a273b7-b1a2-73dc-8be3-019efe0f80a0",
+      "name": "Office",
+      "path": "office",
+      "rtsp_url": "rtsp://127.0.0.1:8554",
+      "source_url": "rtsp://127.0.0.1:8554/office",
+      "fps": 10,
+      "resolution": "640x360",
+      "enabled": true,
+      "created_at": "2026-12-14T08:42:28.130666Z",
+      "updated_at": "2026-12-14T08:43:42.533935Z"
+    },
+    {
+      "id": "01a273b7-b7d5-765d-9349-e8d7def17f06",
+      "name": "License plate",
+      "path": "lpr",
+      "rtsp_url": "rtsp://127.0.0.1:8554",
+      "source_url": "rtsp://127.0.0.1:8554/lpr",
+      "fps": 30,
+      "resolution": "1920x1080",
+      "enabled": true,
+      "created_at": "2026-12-14T08:42:29.717903Z",
+      "updated_at": "2026-12-14T08:42:29.717903Z"
+    },
+    {
+      "id": "01a273b7-bd63-7353-bc72-0014922fdc8a",
+      "name": "Yard (demo publisher)",
+      "path": "yard",
+      "rtsp_url": "rtsp://127.0.0.1:8554",
+      "source_url": "rtsp://127.0.0.1:8554/yard",
+      "fps": 30,
+      "resolution": "1920x1080",
+      "enabled": true,
+      "created_at": "2026-12-14T08:42:31.139351Z",
+      "updated_at": "2026-12-14T08:42:31.139351Z"
+    }
+  ],
+  "status": {
+    "door": {
+      "state": "CONNECTED",
+      "reconnect_count": 0,
+      "connected_since": 1797237747009,
+      "last_error": null,
+      "last_frame_at": 1797237846359
+    },
+    "office": {
+      "state": "CONNECTED",
+      "reconnect_count": 0,
+      "connected_since": 1797237749012,
+      "last_error": null,
+      "last_frame_at": 1797237846362
+    },
+    "lpr": {
+      "state": "CONNECTED",
+      "reconnect_count": 0,
+      "connected_since": 1797237750015,
+      "last_error": null,
+      "last_frame_at": 1797237846324
+    },
+    "yard": {
+      "state": "CONNECTED",
+      "reconnect_count": 1,
+      "connected_since": 1797237814212,
+      "last_error": "Not found (rtspsrc7)",
+      "last_frame_at": 1797237846347
+    }
+  },
+  "metrics": {
+    "cpu": 100.0,
+    "mem": 66.9,
+    "mem_used_mb": 10491,
+    "mem_total_mb": 15692,
+    "gpu": 18.905242829778956,
+    "gpu_mem": null,
+    "per_worker": {},
+    "ts": 1797237847012
+  },
+  "logs": {
+    "items": [
+      {
+        "id": "01a273b8-b3cd-7053-b6e3-441bed4a46f4",
+        "camera_id": "01a273b7-bd63-7353-bc72-0014922fdc8a",
+        "state": "CONNECTED",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:43:34.212878Z"
+      },
+      {
+        "id": "01a273b8-72c0-72a1-986a-49561e07f345",
+        "camera_id": "01a273b7-bd63-7353-bc72-0014922fdc8a",
+        "state": "DISCONNECTED",
+        "raw_log": "Not found (rtspsrc7)",
+        "created_at": "2026-12-14T08:43:17.539968Z"
+      },
+      {
+        "id": "01a273b8-3796-76fb-8921-63aaf63f85ae",
+        "camera_id": "01a273b7-bd63-7353-bc72-0014922fdc8a",
+        "state": "RECONNECTING",
+        "raw_log": "end of stream from camera",
+        "created_at": "2026-12-14T08:43:02.392721Z"
+      },
+      {
+        "id": "01a273b7-c0d4-74f0-bfcf-5b94bc65b098",
+        "camera_id": "01a273b7-bd63-7353-bc72-0014922fdc8a",
+        "state": "CONNECTED",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:42:32.017389Z"
+      },
+      {
+        "id": "01a273b7-bd83-7757-8bb9-c816460deb84",
+        "camera_id": "01a273b7-bd63-7353-bc72-0014922fdc8a",
+        "state": "CONNECTING",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:42:31.159458Z"
+      },
+      {
+        "id": "01a273b7-b909-772b-89ab-5031389ffc15",
+        "camera_id": "01a273b7-b7d5-765d-9349-e8d7def17f06",
+        "state": "CONNECTED",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:42:30.015517Z"
+      },
+      {
+        "id": "01a273b7-b7f7-72bc-bcae-8b7a3653a47d",
+        "camera_id": "01a273b7-b7d5-765d-9349-e8d7def17f06",
+        "state": "CONNECTING",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:42:29.734253Z"
+      },
+      {
+        "id": "01a273b7-b517-75b9-a866-8528ed093d31",
+        "camera_id": "01a273b7-b1a2-73dc-8be3-019efe0f80a0",
+        "state": "CONNECTED",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:42:29.012326Z"
+      },
+      {
+        "id": "01a273b7-b1b6-750b-b65a-c84dbd8ef283",
+        "camera_id": "01a273b7-b1a2-73dc-8be3-019efe0f80a0",
+        "state": "CONNECTING",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:42:28.140518Z"
+      },
+      {
+        "id": "01a273b7-ad46-7605-bfc0-54e4425fa376",
+        "camera_id": "01a273b7-ac1b-703f-b99e-389ac1fcd861",
+        "state": "CONNECTED",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:42:27.009878Z"
+      },
+      {
+        "id": "01a273b7-ac39-7157-8de8-4bd0c9eaee1d",
+        "camera_id": "01a273b7-ac1b-703f-b99e-389ac1fcd861",
+        "state": "CONNECTING",
+        "raw_log": null,
+        "created_at": "2026-12-14T08:42:26.723795Z"
+      }
+    ],
+    "total": 11,
+    "limit": 100,
+    "offset": 0
+  }
+}

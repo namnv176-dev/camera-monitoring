@@ -1,7 +1,7 @@
 # Camera Management and Video Streaming: System Architecture
 
 > **Status:** consolidated design, 2026-12-12; supersedes v0 ("transcode per FPS profile, one worker process per camera").
-> **Role:** the entry point of the design. It states what the system does, why it is built this way, what it assumes and where it stops working. Element-level detail is in the **stream doc** ([gstreamer_multicamera_webrtc_architecture.md](gstreamer_multicamera_webrtc_architecture.md)), thread-level detail in the **threading doc** ([gstreamer_control_plane_threading.md](gstreamer_control_plane_threading.md)). Requirement coverage, measured results and the scaling analysis are in [report.md](report.md).
+> **Role:** the entry point of the design. It states what the system does, why it is built this way, what it assumes and where it stops working. Element-level detail is in the **stream doc** ([gstreamer_multicamera_webrtc_architecture.md](gstreamer_multicamera_webrtc_architecture.md)), thread-level detail in the **threading doc** ([gstreamer_control_plane_threading.md](gstreamer_control_plane_threading.md)). Requirement coverage, measured results and the scaling analysis are in [results-and-operations.md](results-and-operations.md); the submission report is [report/report.md](../report/report.md).
 
 ## Contents
 
@@ -23,7 +23,7 @@
 
 ## 1. Scope
 
-The system ingests RTSP cameras, shows them in a web grid with per-tile FPS control, and manages camera configuration and channel health ([assessment.md](../assessment.md); coverage table in [report.md §0](report.md#0-summary-and-requirement-coverage)). Out of scope: audio, recording, analytics, PTZ, authentication, multi-host deployment.
+The system ingests RTSP cameras, shows them in a web grid with per-tile FPS control, and manages camera configuration and channel health ([assessment.md](../assessment.md); coverage table in [results-and-operations.md §0](results-and-operations.md#0-summary-and-requirement-coverage)). Out of scope: audio, recording, analytics, PTZ, authentication, multi-host deployment.
 
 ## 2. How the design evolved
 
@@ -137,7 +137,7 @@ stateDiagram-v2
 ```
 
 - **Detection:** the bus (ERROR, EOS caught at the tee) for explicit failures, and a watchdog for silent ones: a probe after the decoder stamps the last decoded frame, and a 1 s GLib timeout compares it with `no_frame_timeout_s` (5 s). This is the assessment's incident definition.
-- **Backoff:** 1, 2, 4, 8, 16, 30 s (capped) on GLib timeouts. The 5th failure in a row shows the channel as Lost, ~15 s after the incident when attempts are refused at once and ~37 s when each attempt waits out the 5 s timeout. Retries continue: the first one after Lost waits 16 s, later ones 30 s.
+- **Backoff:** 1, 2, 4, 8, 16, 30 s (capped) on GLib timeouts. The 5th failure in a row shows the channel as Disconnected, ~15 s after the incident when attempts are refused at once and ~37 s when each attempt waits out the 5 s timeout. Retries continue: the first one after Disconnected waits 16 s, later ones 30 s.
 - **Status:** the event consumer maintains `CameraStatus {state, reconnect_count, connected_since, last_error, last_frame_at}`. `reconnect_count` increments on each entry into RECONNECTING; the UI computes uptime from `connected_since`. `last_frame_at` comes from the stats cells (1 s), not from state events.
 - **Logs and alerts:** every state change is a `camera_logs` row and a WS `camera_log` message; `raw_log` holds the reason for warnings and errors.
 
@@ -145,7 +145,7 @@ stateDiagram-v2
 |---|---|
 | `CONNECTED` | Connected |
 | `CONNECTING`, `RECONNECTING`, `RESTARTING` | Reconnecting |
-| `DISCONNECTED` | Lost |
+| `DISCONNECTED` | Disconnected |
 | `DISABLED` | Disabled |
 
 ### 5.2 Track, session and engine
@@ -215,7 +215,7 @@ PostgreSQL holds `cameras` (`id` UUIDv7, `name`, unique `path`, server-only `rts
 | A2 | Few viewers per camera (operators) | Identical requests make per-track encoding wasteful; reintroduce sharing behind the same API, based on benchmarks |
 | A3 | Viewers on LAN or localhost; ICE host candidates suffice | Remote viewers need STUN/TURN |
 | A4 | Linux with host networking | Bridged Docker needs a fixed UDP port range and 1:1 NAT |
-| A5 | One machine, ~32 channels | Beyond that, partition across processes or hosts ([report.md §4.4](report.md#44-first-bottleneck-from-8-to-80-channels)) |
+| A5 | One machine, ~32 channels | Beyond that, partition across processes or hosts ([results-and-operations.md §4.4](results-and-operations.md#44-first-bottleneck-from-8-to-80-channels)) |
 | A6 | Every enabled camera is decoded continuously | At scale, decode on demand trades status fidelity for CPU |
 | A7 | Browsers decode an IDR resolution change on the same RTP stream | Verified in Chromium and the in-process receiver only |
 | A8 | MediaMTX serves the looped samples intact | Large-I-frame files (`far.mp4`) need a larger `writeQueueSize` |
@@ -272,7 +272,8 @@ PostgreSQL holds `cameras` (`id` UUIDv7, `name`, unique `path`, server-only `rts
 
 | Document | Content |
 |---|---|
-| [report.md](report.md) | Assessment report: requirement coverage, measured results, operations and scaling |
+| [../report/report.md](../report/report.md) | Submission report (2 pages) |
+| [results-and-operations.md](results-and-operations.md) | Requirement coverage, measured results, operations and scaling in detail |
 | [gstreamer_multicamera_webrtc_architecture.md](gstreamer_multicamera_webrtc_architecture.md) | Data plane: elements, policy, budget, WebRTC session, spikes, full benchmark tables |
 | [gstreamer_control_plane_threading.md](gstreamer_control_plane_threading.md) | Thread model, `GstBridge`, dispatch rules, lifecycle, liveness |
 | [backend-fastapi-async-camera-crud-metrics-spec.md](backend-fastapi-async-camera-crud-metrics-spec.md) | Backend layering, schema, REST and WS contracts, metrics |

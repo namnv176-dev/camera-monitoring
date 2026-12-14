@@ -1,0 +1,21 @@
+console: Failed to load resource: the server responded with a status of 404 (Not Found)
+console: Failed to load resource: the server responded with a status of 404 (Not Found)
+health_after_warm {"status":"ok","db":"ok","media":"running"}
+┌─────────┬─────┬──────────┬────────────┬───────┬─────────┬─────────┬───────────┬────────────────────┬────────┬──────┐
+│ (index) │ tab │ mid      │ res        │ fps   │ dropped │ freezes │ jitter_ms │ recv_to_decoded_ms │ rtt_ms │ kbps │
+├─────────┼─────┼──────────┼────────────┼───────┼─────────┼─────────┼───────────┼────────────────────┼────────┼──────┤
+│ 0       │ 0   │ 'video2' │ '1280x720' │ 15    │ 0       │ 0       │ 35.2      │ 39.5               │ 3      │ 1183 │
+│ 1       │ 0   │ 'video0' │ '1280x720' │ 15.02 │ 0       │ 0       │ 83.1      │ 86.8               │ 3      │ 1193 │
+│ 2       │ 0   │ 'video1' │ '1280x720' │ 15.02 │ 0       │ 0       │ 149.1     │ 152.6              │ 3      │ 1164 │
+│ 3       │ 0   │ 'video3' │ '1280x720' │ 15    │ 0       │ 0       │ 8.2       │ 10.4               │ 3      │ 46   │
+└─────────┴─────┴──────────┴────────────┴───────┴─────────┴─────────┴───────────┴────────────────────┴────────┴──────┘
+tiles_playing 4
+system {"cpu":93.8,"gpu":28.5,"mem_used_mb":10486.4,"mem_pct":66.8}
+backend_container {"cpu_pct_of_one_core":187.7,"mem_mib_first":579.8,"mem_mib_last":588.5}
+e2e_latency_ms {"samples":150,"p50":173,"p95":273,"min":138,"max":327}
+server_fps {"cameras":4,"ingest_min":29.9,"ingest_max":55.1,"decode_over_ingest_min":0.998}
+camera_states {"CONNECTED":4,"reconnects":0}
+cores_by_group {"other": 4.34, "browser": 0.65, "mediamtx": 0.47, "publishers": 0.41, "backend_other": 0.0, "backend_demo": 1.92}
+health_end {"status":"ok","db":"ok","media":"running"}
+health_after_close {"status":"ok","db":"ok","media":"running"}
+health_after_close {"status":"ok","db":"ok","media":"running"}

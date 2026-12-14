@@ -1,7 +1,7 @@
-# Camera Management and Video Streaming: Assessment Report
+# Camera Management and Video Streaming: Results and Operations (detail)
 
 > **Date:** 2026-12-14
-> **Scope:** the report [assessment.md](../assessment.md) asks for: system structure, core design decisions, measured results, operations and scaling. Design detail: [architecture.md](architecture.md) and the documents it links.
+> **Role:** the detailed companion of the 2-page submission report [report/report.md](../report/report.md). It follows the four sections [assessment.md](../assessment.md) asks for: system structure, core design decisions, measured results, operations and scaling. Design detail: [architecture.md](architecture.md) and the documents it links. Demo recording, screenshots and logs: [report/demo/](../report/demo/).
 
 ## 0. Summary and requirement coverage
 
@@ -120,8 +120,8 @@ sequenceDiagram
 ### 2.4 Status monitoring
 
 - **Detection:** bus ERROR/EOS for explicit failures; for silent ones, a probe after the decoder stamps each frame and a 1 s timer flags "no frame for 5 s" (the incident definition).
-- **Auto-reconnect:** backoff 1, 2, 4, 8, 16 s, then 30 s (capped) on GLib timers. The 5th failure in a row shows the channel as Lost: ~15 s after the incident when each attempt is refused at once, ~37 s when each attempt waits out the 5 s no-frame timeout. Retries never stop while the camera is enabled: the next one is 16 s later, then every 30 s.
-- **Display:** `CONNECTED` → Connected; `CONNECTING`/`RECONNECTING`/`RESTARTING` → Reconnecting; `DISCONNECTED` → Lost.
+- **Auto-reconnect:** backoff 1, 2, 4, 8, 16 s, then 30 s (capped) on GLib timers. The 5th failure in a row shows the channel as Disconnected: ~15 s after the incident when each attempt is refused at once, ~37 s when each attempt waits out the 5 s no-frame timeout. Retries never stop while the camera is enabled: the next one is 16 s later, then every 30 s.
+- **Display:** `CONNECTED` → Connected; `CONNECTING`/`RECONNECTING`/`RESTARTING` → Reconnecting; `DISCONNECTED` → Disconnected.
 - **Status and incidents:** `state`, `reconnect_count`, `connected_since` (uptime), `last_error`; every change is a `camera_logs` row and a WS push (toasts, Events screen).
 - **Engine liveness:** a 500 ms GLib heartbeat; after 3 s without one the engine is `STALLED` and REST/WS keep working.
 
@@ -129,7 +129,7 @@ State machines: [architecture.md §5](architecture.md#5-channel-monitoring-and-s
 
 ## 3. Measured results
 
-**Setup:** Intel Core i5-1145G7 laptop (4C/8T, Iris Xe), backend image, GStreamer 1.24.2. Sources: `door` (1080p30, 12 Mbps), `office` (720p30, 11 Mbps), `chair` (1080p30, 20 Mbps), `lpr` (1080p60, 5.5 Mbps). CPU = whole backend process as a share of 8 threads.
+**Setup:** Intel Core i5-1145G7 laptop (4C/8T, Iris Xe iGPU), 16 GB RAM (15.3 GiB visible to Linux), Ubuntu 24.04.5 LTS, Linux 7.0, Docker 29.8.1, backend image with GStreamer 1.24.2. Sources: `door` (1080p30, 12 Mbps), `office` (720p30, 11 Mbps), `chair` (1080p30, 20 Mbps), `lpr` (1080p60, 5.5 Mbps). CPU = whole backend process as a share of 8 threads.
 
 ### 3.1 What is measured and where
 
@@ -165,9 +165,10 @@ State machines: [architecture.md §5](architecture.md#5-channel-monitoring-and-s
 | Encode p95, all sustained benchmark rows | ≤ 25 ms |
 | First frame after the SDP answer | 0.27 s |
 | FPS / resolution change visible at the receiver | 0.06–0.23 s |
-| Client jitter-buffer delay | Live per tile; not benchmarked |
+| Client jitter-buffer delay, 2x2 grid at 720p15 | 8–149 ms per tile |
+| Source-to-display latency, 2x2 grid at 720p15 | p50 173 ms, p95 273 ms (150 samples) |
 
-Glass-to-glass latency was **not** measured. Leaky 2-buffer queues keep delay from building up under load (frames are dropped instead).
+**Source-to-display latency** (2026-12-14, Google Chrome 154 headless with default settings, same host) uses a synthetic `clock` camera: each frame carries its epoch-ms timestamp as a bit pattern before the publisher encodes it, and the page decodes the pattern at `requestVideoFrameCallback`'s expected display time. It therefore includes publisher encode, MediaMTX, the 200 ms RTSP jitter buffer, decode, per-tile encode, WebRTC and browser decode. All 4 tiles held 15.0 fps with 0 dropped frames and 0 freezes. A second backend instance decoding 8 other cameras ran on the host at the same time (~2.4 cores, host CPU 94%), so this is an upper bound for an idle host. Raw output: [report/demo/logs/latency-2x2.log](../report/demo/logs/latency-2x2.log). A camera's own sensor-to-encoder delay is not included. Leaky 2-buffer queues keep delay from building up under load (frames are dropped instead).
 
 ### 3.3 Encode capacity: how many channels
 
@@ -203,7 +204,7 @@ Glass-to-glass latency was **not** measured. Leaky 2-buffer queues keep delay fr
 | Error or closed connection | Bus ERROR → RECONNECTING; only the ingest is rebuilt, backoff 1 → 30 s; tiles and peer connections stay; frames resume ~260 ms after relinking |
 | Silent TCP stall | Watchdog: no decoded frame for 5 s → same reconnect |
 | Publisher restart (MediaMTX EOS) | EOS dropped at the tee so it cannot end every tile; immediate reconnect (3.0 s) |
-| Long outage | Lost after 5 failed attempts (~15–37 s); retries continue while enabled, 16 s later, then every 30 s |
+| Long outage | Disconnected after 5 failed attempts (~15–37 s); retries continue while enabled, 16 s later, then every 30 s |
 | Every case | Log row, WS push, `reconnect_count` + 1, uptime reset |
 
 ### 4.2 Decoder hang
@@ -243,7 +244,7 @@ Decode figures are linear estimates from the 4-source measurement.
 
 - A native call hung on the GLib thread stops all video until a process restart.
 - Soak memory growth exceeds the 20 MB target (traced to decoding the looped samples).
-- Glass-to-glass latency is not measured; 32+ separate sources are not benchmarked (§4.4 is an estimate).
+- Source-to-display latency is measured for a 2x2 grid only; 32+ separate sources are not benchmarked end to end (§4.4 is an estimate).
 - VA-API on the test host is CQP-only, so x264 stays the default.
 - No STUN/TURN or authentication: LAN/localhost only.
 - No limits on API clients (WS connections, body size, camera count, list pagination): left out on purpose so the design needs no Redis.

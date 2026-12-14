@@ -2,7 +2,25 @@
 
 Multi-camera monitoring system: RTSP cameras are ingested and decoded with GStreamer, shown in a web grid over WebRTC with a live FPS control per tile, and managed through a REST API with per-channel status, auto-reconnect, incident logs and CPU/GPU/memory metrics.
 
-**Start here:** [docs/report.md](docs/report.md) is the assessment report: system structure, core design decisions, measured results, and operations and scaling.
+**Start here:** [report/](report/) holds the submission:
+
+| File | Content |
+|---|---|
+| [report/report.md](report/report.md) | Assessment report (2 pages): assignment, problem analysis, approach, measured results, limitations |
+| [report/ai-usage-log.md](report/ai-usage-log.md) | AI tools, models, versions, the main conversations and what the candidate verified |
+| [report/ai-Retrospective.txt](report/ai-Retrospective.txt) | AI retrospective: where AI helped, what was verified by hand, where AI fell short |
+| [report/demo/screenshots/](report/demo/screenshots/) | One screenshot per demo step: registration, 2x2 grid, per-tile FPS change, failure and recovery, live config change, events, latency run |
+| [report/demo/logs/](report/demo/logs/) | Execution logs, listed below |
+| [report/demo/scripts/](report/demo/scripts/) | Scripts that drove the demo and the latency run (Playwright, clock publisher, CPU sampler) |
+
+| Log | Content |
+|---|---|
+| [backend-full-flow.log](report/demo/logs/backend-full-flow.log) | Complete backend log: startup, camera registration, grid display, FPS changes, failure and recovery, live config change |
+| [backend-key-events.log](report/demo/logs/backend-key-events.log) | The same run without `GET`/`OPTIONS` requests: application events and write calls only |
+| [ws-frames.log](report/demo/logs/ws-frames.log), [ws-frame-counts.json](report/demo/logs/ws-frame-counts.json) | WebSocket frames seen by the browser (signaling, track and camera state, camera logs) and their counts per type |
+| [api-snapshot.json](report/demo/logs/api-snapshot.json) | Cameras, status, metrics and camera logs from the REST API at the end of the run |
+| [latency-2x2.log](report/demo/logs/latency-2x2.log) | Source-to-display latency and per-tile FPS in Chrome, 2x2 grid at 720p15 |
+| [pytest.log](report/demo/logs/pytest.log) | Full test suite inside the backend image |
 
 ## Stack
 
@@ -21,8 +39,19 @@ Multi-camera monitoring system: RTSP cameras are ingested and decoded with GStre
 - `ffmpeg` and GNU `make` on the host (they publish the sample videos).
 - Node.js and npm (frontend dev server).
 - A Chromium-based browser. Mid-stream resolution changes are verified there only.
-- The sample videos (H.264 `.mp4`) copied into `video/`. They are not in git (about 360 MB); each file becomes one simulated camera named after the file.
+- The sample videos (H.264 `.mp4`) provided with the assessment, copied into `video/`. They are not in git (about 360 MB); each file becomes one simulated camera named after the file. The commands below use `door`, `office`, `chair` and `lpr`. Without the samples, any H.264 file works, for example a generated test pattern: `ffmpeg -f lavfi -i testsrc2=size=1280x720:rate=30 -t 60 -c:v libx264 -pix_fmt yuv420p -g 30 -bf 0 video/testcam.mp4`, then use `testcam` as the stream name.
 - Optional: `uv`, to run the backend on the host without the media layer.
+
+### Tested environment
+
+| Item | Version |
+|---|---|
+| Host | Intel Core i5-1145G7 (4 cores / 8 threads), Intel Iris Xe iGPU, 16 GB RAM |
+| OS | Ubuntu 24.04.5 LTS, Linux 7.0 |
+| Docker | 29.8.1 with Compose v2 |
+| Backend image | Ubuntu 24.04, Python 3.12, GStreamer 1.24.2 |
+| Node.js | 22.23 |
+| Browser | Google Chrome 154 |
 
 ## Run
 
@@ -58,9 +87,20 @@ for p in door office chair lpr; do
 done
 ```
 
-Then open **Monitor** to see the grid. To try failure handling, stop a stream with `make stream stop door`: its tile goes to *Reconnecting*, then *Lost*, and comes back to *Connected* after `make stream start door`. Each change is listed on the **Events** screen.
+Then open **Monitor** to see the grid. To try failure handling, stop a stream with `make stream stop door`: its tile goes to *Reconnecting*, then *Disconnected*, and comes back to *Connected* after `make stream start door`. Each change is listed on the **Events** screen.
 
 Stop everything with `make down`. `make help` lists every target.
+
+### Verify that it works
+
+1. `curl -s http://127.0.0.1:8000/api/health` returns `{"status":"ok","db":"ok","media":"running"}`. `"media":"disabled"` means the backend runs without GStreamer, as on the host with `make be-dev`.
+2. On **Cameras**, every registered camera turns *Connected* within about a second.
+3. On **Monitor** (2x2 grid), all four tiles play within a few seconds. Each tile shows client FPS, server FPS, latency, uptime and reconnect count. The header shows CPU, GPU and RAM.
+4. Change a tile's FPS selector: its FPS changes within about a second and the other tiles are unaffected.
+5. Run `make stream stop door`: the tile goes *Reconnecting*, then *Disconnected* after ~15 s, and a toast appears. Run `make stream start door`: it returns to *Connected* at the next retry (up to 16 s).
+6. **Events** lists every state change.
+
+The same steps are captured in [report/demo/screenshots/](report/demo/screenshots/), with the matching backend log in [report/demo/logs/backend-full-flow.log](report/demo/logs/backend-full-flow.log).
 
 ## Tests and measurements
 
@@ -100,7 +140,8 @@ For Intel VA-API hardware encoding, add `-f docker-compose.yml -f docker-compose
 
 | Document | Content |
 |---|---|
-| [docs/report.md](docs/report.md) | Assessment report |
+| [report/report.md](report/report.md) | Assessment report (2 pages) |
+| [docs/results-and-operations.md](docs/results-and-operations.md) | Requirement coverage, measured results, operations and scaling in detail |
 | [docs/architecture.md](docs/architecture.md) | Main design document: requirements, state machines, assumptions, trade-offs, limitations |
 | [docs/gstreamer_multicamera_webrtc_architecture.md](docs/gstreamer_multicamera_webrtc_architecture.md) | Data plane in detail, spike results, full benchmark tables |
 | [docs/gstreamer_control_plane_threading.md](docs/gstreamer_control_plane_threading.md) | asyncio ↔ GLib threading model |

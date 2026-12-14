@@ -1,0 +1,432 @@
+INFO:     Started server process [10]
+INFO:     Waiting for application startup.
+2026-12-14 08:41:57,876 INFO app.metrics.collector: GPU provider: IntelRc6Provider
+2026-12-14 08:41:57,979 INFO app.main: media layer: GStreamer 1.24.2
+2026-12-14 08:41:58,001 INFO app.main: media layer: registered 0 enabled cameras
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+...
+INFO:     127.0.0.1:44344 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53120 - "OPTIONS /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53120 - "OPTIONS /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53140 - "OPTIONS /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53156 - "OPTIONS /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53158 - "OPTIONS /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53122 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:53174 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:42:26,723 INFO app.media.engine: source added: path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:26,723 INFO app.media.engine: source CONNECTING: path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+INFO:     127.0.0.1:53130 - "POST /api/cameras HTTP/1.1" 201 Created
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:42:27,010 INFO app.media.engine: source CONNECTED: path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:28,140 INFO app.media.engine: source added: path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:28,140 INFO app.media.engine: source CONNECTING: path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:53130 - "POST /api/cameras HTTP/1.1" 201 Created
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:42:29,012 INFO app.media.engine: source CONNECTED: path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:29,013 INFO app.media.engine: source has variable-rate caps; using measured 30 fps: path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:29,734 INFO app.media.engine: source added: path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:42:29,734 INFO app.media.engine: source CONNECTING: path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:53130 - "POST /api/cameras HTTP/1.1" 201 Created
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:42:30,015 INFO app.media.engine: source CONNECTED: path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:42:31,017 INFO app.media.engine: source has variable-rate caps; using measured 30 fps: path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:31,159 INFO app.media.engine: source added: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:42:31,159 INFO app.media.engine: source CONNECTING: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:53130 - "POST /api/cameras HTTP/1.1" 201 Created
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:42:32,017 INFO app.media.engine: source CONNECTED: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:35518 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35520 - "GET /api/cameras/01a273b7-ac1b-703f-b99e-389ac1fcd861/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35522 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35526 - "GET /api/cameras/01a273b7-b1a2-73dc-8be3-019efe0f80a0/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35542 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35546 - "GET /api/cameras/01a273b7-b7d5-765d-9349-e8d7def17f06/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35562 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35576 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:42:34,019 INFO app.media.engine: source has variable-rate caps; using measured 29 fps: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:53130 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35592 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "OPTIONS /api/stream/01a273b7-ac1b-703f-b99e-389ac1fcd861 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "OPTIONS /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "OPTIONS /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35616 - "OPTIONS /api/stream/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 200 OK
+2026-12-14 08:42:35,164 INFO app.media.service: track 01a273b7-cd02-758f-9864-63164ebf7b8b -> ATTACHING (rev None): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:35,263 INFO app.media.service: track 01a273b7-cd02-758f-9864-63164ebf7b8b -> NEGOTIATING (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:35,263 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> ATTACHING (rev None): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:35608 - "POST /api/stream/01a273b7-ac1b-703f-b99e-389ac1fcd861 HTTP/1.1" 201 Created
+2026-12-14 08:42:35,309 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> NEGOTIATING (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:42:35,310 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ATTACHING (rev None): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:53174 - "POST /api/stream/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 201 Created
+2026-12-14 08:42:35,921 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> NEGOTIATING (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:53130 - "POST /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 201 Created
+2026-12-14 08:42:35,929 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> ATTACHING (rev None): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:35,966 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> NEGOTIATING (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:35632 - "POST /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 201 Created
+2026-12-14 08:42:36,115 INFO app.media.service: session 649d95e6-8b0d-448d-bffb-18446b3fbd0c -> NEGOTIATING
+2026-12-14 08:42:36,249 INFO app.media.service: session 649d95e6-8b0d-448d-bffb-18446b3fbd0c -> CONNECTED
+2026-12-14 08:42:37,036 INFO app.media.service: track 01a273b7-cd02-758f-9864-63164ebf7b8b -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:37,037 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:42:37,037 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:42:37,037 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:45,178 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> RECONFIGURING (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:52980 - "PATCH /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 200 OK
+2026-12-14 08:42:45,337 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:53,300 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> RECONFIGURING (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:45366 - "PATCH /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 200 OK
+2026-12-14 08:42:54,057 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:02,116 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:02,132 WARNING app.media.engine: gstreamer warning from rtspsrc3 on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Could not read from resource.
+INFO:     127.0.0.1:59826 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59830 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:02,392 WARNING app.media.engine: source RECONNECTING: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (end of stream from camera)
+2026-12-14 08:43:02,404 WARNING app.media.engine: source attempt 1 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (end of stream from camera); retry in 1.0s
+INFO:     127.0.0.1:59844 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59858 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:03,468 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc4) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-1/GstRTSPSrc:rtspsrc4:
+Not Found (404)
+2026-12-14 08:43:03,470 WARNING app.media.engine: source attempt 2 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc4)); retry in 2.0s
+2026-12-14 08:43:04,129 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:59868 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59870 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59882 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59894 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59904 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59914 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:05,499 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc5) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-2/GstRTSPSrc:rtspsrc5:
+Not Found (404)
+2026-12-14 08:43:05,501 WARNING app.media.engine: source attempt 3 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc5)); retry in 4.0s
+INFO:     127.0.0.1:59926 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59932 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59940 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59954 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59966 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59980 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59984 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59986 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59990 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59992 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:07,136 WARNING app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> ACTIVE (rev 0) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:07,137 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:60004 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60014 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60030 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60034 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60036 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60052 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60068 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60084 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60094 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60110 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60122 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60124 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60128 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60142 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:09,508 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc6) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-3/GstRTSPSrc:rtspsrc6:
+Not Found (404)
+2026-12-14 08:43:09,509 WARNING app.media.engine: source attempt 4 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc6)); retry in 8.0s
+INFO:     127.0.0.1:60150 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60164 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60176 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60184 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:10,147 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:60192 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60206 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60222 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60228 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40548 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40562 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40578 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40590 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40606 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40608 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40620 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40628 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40646 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40660 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40674 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40676 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40680 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40694 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:43:13,152 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:40708 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40724 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40736 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40744 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40760 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40774 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40776 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40782 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40788 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40802 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40816 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40848 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40858 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40860 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40864 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40866 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40874 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40876 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40890 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40904 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40916 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40920 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40934 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40942 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40952 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:43:17,536 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc7) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-4/GstRTSPSrc:rtspsrc7:
+Not Found (404)
+2026-12-14 08:43:17,540 ERROR app.media.engine: source DISCONNECTED: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc7))
+2026-12-14 08:43:17,540 WARNING app.media.engine: source attempt 5 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc7)); retry in 16.0s
+INFO:     127.0.0.1:40958 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:18,164 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:40970 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40982 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40992 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41004 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34016 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34024 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34034 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34036 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:21,167 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:34044 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34052 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34060 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34062 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34066 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34074 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34078 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34088 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34102 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34108 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34110 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34112 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34118 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34134 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34144 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34146 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34150 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34160 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34168 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34176 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34178 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34180 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34186 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34196 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34200 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34216 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34222 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34226 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34232 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34246 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34256 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34272 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34278 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34280 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34292 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34302 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34318 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34322 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34324 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34330 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34346 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34354 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:28,188 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:34366 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34372 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34388 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34402 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34408 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34412 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34426 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34428 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34442 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34456 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34464 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34478 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34490 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34494 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34504 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34520 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45886 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45896 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:31,194 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:45902 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45910 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45916 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45922 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45926 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45932 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45938 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45948 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45952 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45960 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45968 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45978 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45994 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46010 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46016 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46032 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46040 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:34,213 INFO app.media.engine: source CONNECTED: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:34,247 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:46066 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46072 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+2026-12-14 08:43:36,213 INFO app.media.engine: source has variable-rate caps; using measured 2 fps: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:40,275 INFO app.media.service: track 01a273b7-cd02-758f-9864-63164ebf7b8b -> CLOSED (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=- url=- source=-
+2026-12-14 08:43:40,284 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> CLOSED (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=- url=- source=-
+2026-12-14 08:43:40,292 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> CLOSED (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=- url=- source=-
+2026-12-14 08:43:40,299 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> CLOSED (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=- url=- source=-
+2026-12-14 08:43:40,300 INFO app.media.service: session 649d95e6-8b0d-448d-bffb-18446b3fbd0c -> CLOSED
+INFO:     127.0.0.1:46084 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46096 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:46084 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46106 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46084 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46106 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46106 - "OPTIONS /api/cameras/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46084 - "PATCH /api/cameras/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46084 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46106 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46084 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46084 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39766 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:46084 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46106 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46084 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46106 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:43:44,558 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> ATTACHING (rev None): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:43:44,622 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> NEGOTIATING (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:43:44,623 INFO app.media.service: track 01a273b8-dc26-74ba-8975-688999970fdb -> ATTACHING (rev None): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:39770 - "POST /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 201 Created
+2026-12-14 08:43:44,667 INFO app.media.service: track 01a273b8-dc26-74ba-8975-688999970fdb -> NEGOTIATING (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:44,668 INFO app.media.service: track 01a273b8-dc30-74d4-af8e-54644985c60d -> ATTACHING (rev None): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+INFO:     127.0.0.1:39778 - "POST /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 201 Created
+2026-12-14 08:43:44,706 INFO app.media.service: track 01a273b8-dc30-74d4-af8e-54644985c60d -> NEGOTIATING (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:43:44,707 INFO app.media.service: track 01a273b8-dc40-736d-b9e3-83001e89266b -> ATTACHING (rev None): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:46084 - "POST /api/stream/01a273b7-ac1b-703f-b99e-389ac1fcd861 HTTP/1.1" 201 Created
+2026-12-14 08:43:44,753 INFO app.media.service: track 01a273b8-dc40-736d-b9e3-83001e89266b -> NEGOTIATING (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:39794 - "POST /api/stream/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 201 Created
+2026-12-14 08:43:44,859 INFO app.media.service: session c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e -> NEGOTIATING
+2026-12-14 08:43:44,927 INFO app.media.service: session c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e -> CONNECTED
+2026-12-14 08:43:45,240 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> ACTIVE (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:43:45,240 INFO app.media.service: track 01a273b8-dc26-74ba-8975-688999970fdb -> ACTIVE (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:45,240 INFO app.media.service: track 01a273b8-dc30-74d4-af8e-54644985c60d -> ACTIVE (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:43:46,237 INFO app.media.service: track 01a273b8-dc40-736d-b9e3-83001e89266b -> ACTIVE (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:46,578 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> RECONFIGURING (rev 1): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:39794 - "PATCH /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 200 OK
+2026-12-14 08:43:46,726 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> ACTIVE (rev 1): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:43:55,361 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> CLOSED (rev 1): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=- url=- source=-
+2026-12-14 08:43:55,368 INFO app.media.service: track 01a273b8-dc26-74ba-8975-688999970fdb -> CLOSED (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=- url=- source=-
+2026-12-14 08:43:55,372 INFO app.media.service: track 01a273b8-dc30-74d4-af8e-54644985c60d -> CLOSED (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=- url=- source=-
+2026-12-14 08:43:55,379 INFO app.media.service: track 01a273b8-dc40-736d-b9e3-83001e89266b -> CLOSED (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=- url=- source=-
+2026-12-14 08:43:55,379 INFO app.media.service: session c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e -> CLOSED
+INFO:     127.0.0.1:42874 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:42876 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42886 - "OPTIONS /api/cameras/logs?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42892 - "OPTIONS /api/cameras/logs?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42876 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42900 - "GET /api/cameras/logs?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42892 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42900 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42876 - "GET /api/cameras/logs?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42892 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42912 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42892 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42914 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:42892 - "OPTIONS /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42876 - "OPTIONS /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42900 - "OPTIONS /api/cameras/logs?camera_id=01a273b7-bd63-7353-bc72-0014922fdc8a&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42886 - "OPTIONS /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42916 - "OPTIONS /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42922 - "OPTIONS /api/cameras/logs?camera_id=01a273b7-bd63-7353-bc72-0014922fdc8a&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42876 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42892 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42886 - "GET /api/cameras/logs?camera_id=01a273b7-bd63-7353-bc72-0014922fdc8a&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42900 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42892 - "GET /api/cameras/logs?camera_id=01a273b7-bd63-7353-bc72-0014922fdc8a&limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42876 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42922 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42886 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42886 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40200 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:42886 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42922 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42886 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42922 - "GET /api/cameras HTTP/1.1" 200 OK
+2026-12-14 08:44:02,203 INFO app.media.service: track 01a273b9-2110-7772-955f-5a73d9a9d50b -> ATTACHING (rev None): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:44:02,233 INFO app.media.service: track 01a273b9-2110-7772-955f-5a73d9a9d50b -> NEGOTIATING (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:44:02,234 INFO app.media.service: track 01a273b9-211e-7225-97b2-335a65eb3bbe -> ATTACHING (rev None): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:42922 - "POST /api/stream/01a273b7-ac1b-703f-b99e-389ac1fcd861 HTTP/1.1" 201 Created
+2026-12-14 08:44:02,283 INFO app.media.service: track 01a273b9-211e-7225-97b2-335a65eb3bbe -> NEGOTIATING (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:44:02,283 INFO app.media.service: track 01a273b9-2121-72bb-8a2a-e7766289b34b -> ATTACHING (rev None): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:42876 - "POST /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 201 Created
+2026-12-14 08:44:02,301 INFO app.media.service: track 01a273b9-2121-72bb-8a2a-e7766289b34b -> NEGOTIATING (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:44:02,303 INFO app.media.service: track 01a273b9-2130-7565-bde0-6d3640e7ddc0 -> ATTACHING (rev None): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:42886 - "POST /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 201 Created
+2026-12-14 08:44:02,372 INFO app.media.service: track 01a273b9-2130-7565-bde0-6d3640e7ddc0 -> NEGOTIATING (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:42892 - "POST /api/stream/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 201 Created
+2026-12-14 08:44:02,510 INFO app.media.service: session 5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 -> NEGOTIATING
+2026-12-14 08:44:02,578 INFO app.media.service: session 5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 -> CONNECTED
+2026-12-14 08:44:03,365 INFO app.media.service: track 01a273b9-2110-7772-955f-5a73d9a9d50b -> ACTIVE (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:44:03,366 INFO app.media.service: track 01a273b9-211e-7225-97b2-335a65eb3bbe -> ACTIVE (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:44:03,366 INFO app.media.service: track 01a273b9-2121-72bb-8a2a-e7766289b34b -> ACTIVE (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:44:04,363 INFO app.media.service: track 01a273b9-2130-7565-bde0-6d3640e7ddc0 -> ACTIVE (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:44:07,248 INFO app.media.service: track 01a273b9-2110-7772-955f-5a73d9a9d50b -> CLOSED (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=- url=- source=-
+2026-12-14 08:44:07,252 INFO app.media.service: track 01a273b9-211e-7225-97b2-335a65eb3bbe -> CLOSED (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=- url=- source=-
+2026-12-14 08:44:07,267 INFO app.media.service: track 01a273b9-2121-72bb-8a2a-e7766289b34b -> CLOSED (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=- url=- source=-
+2026-12-14 08:44:07,276 INFO app.media.service: track 01a273b9-2130-7565-bde0-6d3640e7ddc0 -> CLOSED (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=- url=- source=-
+2026-12-14 08:44:07,276 INFO app.media.service: session 5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 -> CLOSED
+INFO:     127.0.0.1:40204 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40216 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40224 - "GET /api/cameras/01a273b7-ac1b-703f-b99e-389ac1fcd861/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40230 - "GET /api/cameras/01a273b7-b1a2-73dc-8be3-019efe0f80a0/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40236 - "GET /api/cameras/01a273b7-b7d5-765d-9349-e8d7def17f06/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40240 - "GET /api/cameras/01a273b7-bd63-7353-bc72-0014922fdc8a/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40242 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40256 - "GET /api/cameras/logs?limit=100 HTTP/1.1" 200 OK
+2026-12-14 08:44:07,593 WARNING app.media.engine: gstreamer warning from rtspsrc8 on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Could not read from resource.
+2026-12-14 08:44:07,713 WARNING app.media.engine: source RECONNECTING: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (end of stream from camera)
+2026-12-14 08:44:07,714 WARNING app.media.engine: source attempt 1 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (end of stream from camera); retry in 1.0s
+2026-12-14 08:44:08,718 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc9) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-1/GstRTSPSrc:rtspsrc9:
+Not Found (404)
+2026-12-14 08:44:08,718 WARNING app.media.engine: source attempt 2 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc9)); retry in 2.0s
+2026-12-14 08:44:10,722 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc10) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-2/GstRTSPSrc:rtspsrc10:
+Not Found (404)
+2026-12-14 08:44:10,723 WARNING app.media.engine: source attempt 3 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc10)); retry in 4.0s
+2026-12-14 08:44:14,726 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc11) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-3/GstRTSPSrc:rtspsrc11:
+Not Found (404)
+2026-12-14 08:44:14,727 WARNING app.media.engine: source attempt 4 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc11)); retry in 8.0s
+2026-12-14 08:44:22,732 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc12) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-4/GstRTSPSrc:rtspsrc12:
+Not Found (404)
+2026-12-14 08:44:22,732 ERROR app.media.engine: source DISCONNECTED: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc12))
+2026-12-14 08:44:22,732 WARNING app.media.engine: source attempt 5 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc12)); retry in 16.0s
+2026-12-14 08:44:38,735 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc13) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-5/GstRTSPSrc:rtspsrc13:
+Not Found (404)
+2026-12-14 08:44:38,735 WARNING app.media.engine: source attempt 6 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc13)); retry in 30.0s

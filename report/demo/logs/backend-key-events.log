@@ -1,0 +1,158 @@
+INFO:     Started server process [10]
+2026-12-14 08:41:57,876 INFO app.metrics.collector: GPU provider: IntelRc6Provider
+2026-12-14 08:41:57,979 INFO app.main: media layer: GStreamer 1.24.2
+2026-12-14 08:41:58,001 INFO app.main: media layer: registered 0 enabled cameras
+INFO:     Application startup complete.
+INFO:     127.0.0.1:53122 - "WebSocket /ws" [accepted]
+2026-12-14 08:42:26,723 INFO app.media.engine: source added: path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:26,723 INFO app.media.engine: source CONNECTING: path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+INFO:     127.0.0.1:53130 - "POST /api/cameras HTTP/1.1" 201 Created
+2026-12-14 08:42:27,010 INFO app.media.engine: source CONNECTED: path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:28,140 INFO app.media.engine: source added: path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:28,140 INFO app.media.engine: source CONNECTING: path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:53130 - "POST /api/cameras HTTP/1.1" 201 Created
+2026-12-14 08:42:29,012 INFO app.media.engine: source CONNECTED: path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:29,013 INFO app.media.engine: source has variable-rate caps; using measured 30 fps: path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:29,734 INFO app.media.engine: source added: path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:42:29,734 INFO app.media.engine: source CONNECTING: path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:53130 - "POST /api/cameras HTTP/1.1" 201 Created
+2026-12-14 08:42:30,015 INFO app.media.engine: source CONNECTED: path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:42:31,017 INFO app.media.engine: source has variable-rate caps; using measured 30 fps: path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:31,159 INFO app.media.engine: source added: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:42:31,159 INFO app.media.engine: source CONNECTING: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:53130 - "POST /api/cameras HTTP/1.1" 201 Created
+2026-12-14 08:42:32,017 INFO app.media.engine: source CONNECTED: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:42:34,019 INFO app.media.engine: source has variable-rate caps; using measured 29 fps: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:35592 - "WebSocket /ws" [accepted]
+2026-12-14 08:42:35,164 INFO app.media.service: track 01a273b7-cd02-758f-9864-63164ebf7b8b -> ATTACHING (rev None): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:35,263 INFO app.media.service: track 01a273b7-cd02-758f-9864-63164ebf7b8b -> NEGOTIATING (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:35,263 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> ATTACHING (rev None): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:35608 - "POST /api/stream/01a273b7-ac1b-703f-b99e-389ac1fcd861 HTTP/1.1" 201 Created
+2026-12-14 08:42:35,309 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> NEGOTIATING (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:42:35,310 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ATTACHING (rev None): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:53174 - "POST /api/stream/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 201 Created
+2026-12-14 08:42:35,921 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> NEGOTIATING (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:53130 - "POST /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 201 Created
+2026-12-14 08:42:35,929 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> ATTACHING (rev None): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:35,966 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> NEGOTIATING (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:35632 - "POST /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 201 Created
+2026-12-14 08:42:36,115 INFO app.media.service: session 649d95e6-8b0d-448d-bffb-18446b3fbd0c -> NEGOTIATING
+2026-12-14 08:42:36,249 INFO app.media.service: session 649d95e6-8b0d-448d-bffb-18446b3fbd0c -> CONNECTED
+2026-12-14 08:42:37,036 INFO app.media.service: track 01a273b7-cd02-758f-9864-63164ebf7b8b -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:42:37,037 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:42:37,037 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:42:37,037 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:45,178 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> RECONFIGURING (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:52980 - "PATCH /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 200 OK
+2026-12-14 08:42:45,337 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:42:53,300 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> RECONFIGURING (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:45366 - "PATCH /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 200 OK
+2026-12-14 08:42:54,057 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:02,116 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:02,132 WARNING app.media.engine: gstreamer warning from rtspsrc3 on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Could not read from resource.
+2026-12-14 08:43:02,392 WARNING app.media.engine: source RECONNECTING: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (end of stream from camera)
+2026-12-14 08:43:02,404 WARNING app.media.engine: source attempt 1 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (end of stream from camera); retry in 1.0s
+2026-12-14 08:43:03,468 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc4) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-1/GstRTSPSrc:rtspsrc4:
+Not Found (404)
+2026-12-14 08:43:03,470 WARNING app.media.engine: source attempt 2 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc4)); retry in 2.0s
+2026-12-14 08:43:04,129 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:05,499 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc5) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-2/GstRTSPSrc:rtspsrc5:
+Not Found (404)
+2026-12-14 08:43:05,501 WARNING app.media.engine: source attempt 3 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc5)); retry in 4.0s
+2026-12-14 08:43:07,136 WARNING app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> ACTIVE (rev 0) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:07,137 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:09,508 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc6) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-3/GstRTSPSrc:rtspsrc6:
+Not Found (404)
+2026-12-14 08:43:09,509 WARNING app.media.engine: source attempt 4 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc6)); retry in 8.0s
+2026-12-14 08:43:10,147 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:13,152 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:17,536 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc7) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-4/GstRTSPSrc:rtspsrc7:
+Not Found (404)
+2026-12-14 08:43:17,540 ERROR app.media.engine: source DISCONNECTED: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc7))
+2026-12-14 08:43:17,540 WARNING app.media.engine: source attempt 5 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc7)); retry in 16.0s
+2026-12-14 08:43:18,164 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:21,167 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:28,188 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:31,194 WARNING app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> ACTIVE (rev 1) [stalled]: session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:34,213 INFO app.media.engine: source CONNECTED: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:34,247 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> ACTIVE (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:36,213 INFO app.media.engine: source has variable-rate caps; using measured 2 fps: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:40,275 INFO app.media.service: track 01a273b7-cd02-758f-9864-63164ebf7b8b -> CLOSED (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=- url=- source=-
+2026-12-14 08:43:40,284 INFO app.media.service: track 01a273b7-cd0a-769c-8d36-566de3533bcb -> CLOSED (rev 0): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=- url=- source=-
+2026-12-14 08:43:40,292 INFO app.media.service: track 01a273b7-cd46-77f8-868d-8d8aef52378c -> CLOSED (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=- url=- source=-
+2026-12-14 08:43:40,299 INFO app.media.service: track 01a273b7-cd56-718e-a4c9-49fe4b8d1c93 -> CLOSED (rev 1): session=649d95e6-8b0d-448d-bffb-18446b3fbd0c path=- url=- source=-
+2026-12-14 08:43:40,300 INFO app.media.service: session 649d95e6-8b0d-448d-bffb-18446b3fbd0c -> CLOSED
+INFO:     127.0.0.1:46096 - "WebSocket /ws" [accepted]
+INFO:     127.0.0.1:46084 - "PATCH /api/cameras/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39766 - "WebSocket /ws" [accepted]
+2026-12-14 08:43:44,558 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> ATTACHING (rev None): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:43:44,622 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> NEGOTIATING (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:43:44,623 INFO app.media.service: track 01a273b8-dc26-74ba-8975-688999970fdb -> ATTACHING (rev None): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:39770 - "POST /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 201 Created
+2026-12-14 08:43:44,667 INFO app.media.service: track 01a273b8-dc26-74ba-8975-688999970fdb -> NEGOTIATING (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:44,668 INFO app.media.service: track 01a273b8-dc30-74d4-af8e-54644985c60d -> ATTACHING (rev None): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+INFO:     127.0.0.1:39778 - "POST /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 201 Created
+2026-12-14 08:43:44,706 INFO app.media.service: track 01a273b8-dc30-74d4-af8e-54644985c60d -> NEGOTIATING (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:43:44,707 INFO app.media.service: track 01a273b8-dc40-736d-b9e3-83001e89266b -> ATTACHING (rev None): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:46084 - "POST /api/stream/01a273b7-ac1b-703f-b99e-389ac1fcd861 HTTP/1.1" 201 Created
+2026-12-14 08:43:44,753 INFO app.media.service: track 01a273b8-dc40-736d-b9e3-83001e89266b -> NEGOTIATING (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:39794 - "POST /api/stream/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 201 Created
+2026-12-14 08:43:44,859 INFO app.media.service: session c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e -> NEGOTIATING
+2026-12-14 08:43:44,927 INFO app.media.service: session c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e -> CONNECTED
+2026-12-14 08:43:45,240 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> ACTIVE (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:43:45,240 INFO app.media.service: track 01a273b8-dc26-74ba-8975-688999970fdb -> ACTIVE (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:43:45,240 INFO app.media.service: track 01a273b8-dc30-74d4-af8e-54644985c60d -> ACTIVE (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:43:46,237 INFO app.media.service: track 01a273b8-dc40-736d-b9e3-83001e89266b -> ACTIVE (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:43:46,578 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> RECONFIGURING (rev 1): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:39794 - "PATCH /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 200 OK
+2026-12-14 08:43:46,726 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> ACTIVE (rev 1): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:43:55,361 INFO app.media.service: track 01a273b8-dc1e-74d2-9fde-1ff058f369a8 -> CLOSED (rev 1): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=- url=- source=-
+2026-12-14 08:43:55,368 INFO app.media.service: track 01a273b8-dc26-74ba-8975-688999970fdb -> CLOSED (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=- url=- source=-
+2026-12-14 08:43:55,372 INFO app.media.service: track 01a273b8-dc30-74d4-af8e-54644985c60d -> CLOSED (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=- url=- source=-
+2026-12-14 08:43:55,379 INFO app.media.service: track 01a273b8-dc40-736d-b9e3-83001e89266b -> CLOSED (rev 0): session=c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e path=- url=- source=-
+2026-12-14 08:43:55,379 INFO app.media.service: session c5ba3c0c-5515-4b9b-9a8e-e9f9dca39b6e -> CLOSED
+INFO:     127.0.0.1:42874 - "WebSocket /ws" [accepted]
+INFO:     127.0.0.1:42914 - "WebSocket /ws" [accepted]
+INFO:     127.0.0.1:40200 - "WebSocket /ws" [accepted]
+2026-12-14 08:44:02,203 INFO app.media.service: track 01a273b9-2110-7772-955f-5a73d9a9d50b -> ATTACHING (rev None): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:44:02,233 INFO app.media.service: track 01a273b9-2110-7772-955f-5a73d9a9d50b -> NEGOTIATING (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:44:02,234 INFO app.media.service: track 01a273b9-211e-7225-97b2-335a65eb3bbe -> ATTACHING (rev None): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+INFO:     127.0.0.1:42922 - "POST /api/stream/01a273b7-ac1b-703f-b99e-389ac1fcd861 HTTP/1.1" 201 Created
+2026-12-14 08:44:02,283 INFO app.media.service: track 01a273b9-211e-7225-97b2-335a65eb3bbe -> NEGOTIATING (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:44:02,283 INFO app.media.service: track 01a273b9-2121-72bb-8a2a-e7766289b34b -> ATTACHING (rev None): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+INFO:     127.0.0.1:42876 - "POST /api/stream/01a273b7-b7d5-765d-9349-e8d7def17f06 HTTP/1.1" 201 Created
+2026-12-14 08:44:02,301 INFO app.media.service: track 01a273b9-2121-72bb-8a2a-e7766289b34b -> NEGOTIATING (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:44:02,303 INFO app.media.service: track 01a273b9-2130-7565-bde0-6d3640e7ddc0 -> ATTACHING (rev None): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:42886 - "POST /api/stream/01a273b7-b1a2-73dc-8be3-019efe0f80a0 HTTP/1.1" 201 Created
+2026-12-14 08:44:02,372 INFO app.media.service: track 01a273b9-2130-7565-bde0-6d3640e7ddc0 -> NEGOTIATING (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+INFO:     127.0.0.1:42892 - "POST /api/stream/01a273b7-bd63-7353-bc72-0014922fdc8a HTTP/1.1" 201 Created
+2026-12-14 08:44:02,510 INFO app.media.service: session 5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 -> NEGOTIATING
+2026-12-14 08:44:02,578 INFO app.media.service: session 5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 -> CONNECTED
+2026-12-14 08:44:03,365 INFO app.media.service: track 01a273b9-2110-7772-955f-5a73d9a9d50b -> ACTIVE (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=door url=rtsp://127.0.0.1:8554/door source=01a273b7-ac1b-703f-b99e-389ac1fcd861
+2026-12-14 08:44:03,366 INFO app.media.service: track 01a273b9-211e-7225-97b2-335a65eb3bbe -> ACTIVE (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=lpr url=rtsp://127.0.0.1:8554/lpr source=01a273b7-b7d5-765d-9349-e8d7def17f06
+2026-12-14 08:44:03,366 INFO app.media.service: track 01a273b9-2121-72bb-8a2a-e7766289b34b -> ACTIVE (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=office url=rtsp://127.0.0.1:8554/office source=01a273b7-b1a2-73dc-8be3-019efe0f80a0
+2026-12-14 08:44:04,363 INFO app.media.service: track 01a273b9-2130-7565-bde0-6d3640e7ddc0 -> ACTIVE (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a
+2026-12-14 08:44:07,248 INFO app.media.service: track 01a273b9-2110-7772-955f-5a73d9a9d50b -> CLOSED (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=- url=- source=-
+2026-12-14 08:44:07,252 INFO app.media.service: track 01a273b9-211e-7225-97b2-335a65eb3bbe -> CLOSED (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=- url=- source=-
+2026-12-14 08:44:07,267 INFO app.media.service: track 01a273b9-2121-72bb-8a2a-e7766289b34b -> CLOSED (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=- url=- source=-
+2026-12-14 08:44:07,276 INFO app.media.service: track 01a273b9-2130-7565-bde0-6d3640e7ddc0 -> CLOSED (rev 0): session=5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 path=- url=- source=-
+2026-12-14 08:44:07,276 INFO app.media.service: session 5d058c9b-bcd2-4b09-ba1f-914ac6a484b5 -> CLOSED
+2026-12-14 08:44:07,593 WARNING app.media.engine: gstreamer warning from rtspsrc8 on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Could not read from resource.
+2026-12-14 08:44:07,713 WARNING app.media.engine: source RECONNECTING: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (end of stream from camera)
+2026-12-14 08:44:07,714 WARNING app.media.engine: source attempt 1 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (end of stream from camera); retry in 1.0s
+2026-12-14 08:44:08,718 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc9) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-1/GstRTSPSrc:rtspsrc9:
+Not Found (404)
+2026-12-14 08:44:08,718 WARNING app.media.engine: source attempt 2 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc9)); retry in 2.0s
+2026-12-14 08:44:10,722 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc10) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-2/GstRTSPSrc:rtspsrc10:
+Not Found (404)
+2026-12-14 08:44:10,723 WARNING app.media.engine: source attempt 3 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc10)); retry in 4.0s
+2026-12-14 08:44:14,726 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc11) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-3/GstRTSPSrc:rtspsrc11:
+Not Found (404)
+2026-12-14 08:44:14,727 WARNING app.media.engine: source attempt 4 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc11)); retry in 8.0s
+2026-12-14 08:44:22,732 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc12) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-4/GstRTSPSrc:rtspsrc12:
+Not Found (404)
+2026-12-14 08:44:22,732 ERROR app.media.engine: source DISCONNECTED: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc12))
+2026-12-14 08:44:22,732 WARNING app.media.engine: source attempt 5 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc12)); retry in 16.0s
+2026-12-14 08:44:38,735 WARNING app.media.engine: gstreamer error on path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a: Not found (rtspsrc13) | ../gst/rtsp/gstrtspsrc.c(7003): gst_rtspsrc_send (): /GstPipeline:media/GstBin:ingest-01a273b7-bd63-7353-bc72-0014922fdc8a-5/GstRTSPSrc:rtspsrc13:
+Not Found (404)
+2026-12-14 08:44:38,735 WARNING app.media.engine: source attempt 6 failed: path=yard url=rtsp://127.0.0.1:8554/yard source=01a273b7-bd63-7353-bc72-0014922fdc8a (Not found (rtspsrc13)); retry in 30.0s

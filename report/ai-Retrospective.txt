@@ -1,0 +1,15 @@
+AI support
+
+- I had limited experience with video streaming. I refined my initial design through my own research and with help from AI. AI pointed out the limitations of the original design, suggested feasible approaches, and helped me identify where to draw system boundaries and what trade-offs came with each choice.
+- For testing, AI helped me write automation scripts and produce clear, detailed logs. The test results were saved in log files.
+- AI helped me write, organize, and structure the project documentation.
+- AI also summarized technical documents for me.
+
+Self-testing
+
+- I tested the entire workflow from an end user's perspective. I registered a camera, checked that it connected, started streaming, and changed the frame rate while watching the stream.
+- I asked AI to make the logs detailed enough for me to tell what had failed and debug issues more easily.
+
+Issues I encountered
+
+- The AI-assisted tests missed a scenario where a user repeatedly reloaded the browser, creating a new WebRTC session each time. I researched the issue and reconsidered the approach so the streaming workflow would remain stable and reloads would not cause errors that disrupted the user experience.
