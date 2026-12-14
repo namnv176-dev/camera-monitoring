@@ -120,7 +120,7 @@ sequenceDiagram
 ### 2.4 Status monitoring
 
 - **Detection:** bus ERROR/EOS for explicit failures; for silent ones, a probe after the decoder stamps each frame and a 1 s timer flags "no frame for 5 s" (the incident definition).
-- **Auto-reconnect:** backoff 1–30 s on GLib timers. After 5 failures the channel shows Lost; retries continue every 30 s.
+- **Auto-reconnect:** backoff 1, 2, 4, 8, 16 s, then 30 s (capped) on GLib timers. The 5th failure in a row shows the channel as Lost: ~15 s after the incident when each attempt is refused at once, ~37 s when each attempt waits out the 5 s no-frame timeout. Retries never stop while the camera is enabled: the next one is 16 s later, then every 30 s.
 - **Display:** `CONNECTED` → Connected; `CONNECTING`/`RECONNECTING`/`RESTARTING` → Reconnecting; `DISCONNECTED` → Lost.
 - **Status and incidents:** `state`, `reconnect_count`, `connected_since` (uptime), `last_error`; every change is a `camera_logs` row and a WS push (toasts, Events screen).
 - **Engine liveness:** a 500 ms GLib heartbeat; after 3 s without one the engine is `STALLED` and REST/WS keep working.
@@ -203,7 +203,7 @@ Glass-to-glass latency was **not** measured. Leaky 2-buffer queues keep delay fr
 | Error or closed connection | Bus ERROR → RECONNECTING; only the ingest is rebuilt, backoff 1 → 30 s; tiles and peer connections stay; frames resume ~260 ms after relinking |
 | Silent TCP stall | Watchdog: no decoded frame for 5 s → same reconnect |
 | Publisher restart (MediaMTX EOS) | EOS dropped at the tee so it cannot end every tile; immediate reconnect (3.0 s) |
-| Long outage | Lost after 5 attempts; retries every 30 s while enabled |
+| Long outage | Lost after 5 failed attempts (~15–37 s); retries continue while enabled, 16 s later, then every 30 s |
 | Every case | Log row, WS push, `reconnect_count` + 1, uptime reset |
 
 ### 4.2 Decoder hang
@@ -246,5 +246,6 @@ Decode figures are linear estimates from the 4-source measurement.
 - Glass-to-glass latency is not measured; 32+ separate sources are not benchmarked (§4.4 is an estimate).
 - VA-API on the test host is CQP-only, so x264 stays the default.
 - No STUN/TURN or authentication: LAN/localhost only.
+- No limits on API clients (WS connections, body size, camera count, list pagination): left out on purpose so the design needs no Redis.
 
 Full list with next steps: [architecture.md §12](architecture.md#12-limitations-and-known-gaps).

@@ -132,12 +132,12 @@ stateDiagram-v2
   RESTARTING --> RECONNECTING: attempt failed
   RECONNECTING --> CONNECTED: a retry receives frames
   RECONNECTING --> DISCONNECTED: 5 failed attempts
-  DISCONNECTED --> CONNECTED: a retry (every 30 s) receives frames
+  DISCONNECTED --> CONNECTED: a retry (16 s, then every 30 s) receives frames
   CONNECTED --> [*]: disabled or deleted
 ```
 
 - **Detection:** the bus (ERROR, EOS caught at the tee) for explicit failures, and a watchdog for silent ones: a probe after the decoder stamps the last decoded frame, and a 1 s GLib timeout compares it with `no_frame_timeout_s` (5 s). This is the assessment's incident definition.
-- **Backoff:** 1, 2, 4, 8, 16, 30 s (capped) on GLib timeouts. After 5 failures the channel shows Lost, but retries continue every 30 s.
+- **Backoff:** 1, 2, 4, 8, 16, 30 s (capped) on GLib timeouts. The 5th failure in a row shows the channel as Lost, ~15 s after the incident when attempts are refused at once and ~37 s when each attempt waits out the 5 s timeout. Retries continue: the first one after Lost waits 16 s, later ones 30 s.
 - **Status:** the event consumer maintains `CameraStatus {state, reconnect_count, connected_since, last_error, last_frame_at}`. `reconnect_count` increments on each entry into RECONNECTING; the UI computes uptime from `connected_since`. `last_frame_at` comes from the stats cells (1 s), not from state events.
 - **Logs and alerts:** every state change is a `camera_logs` row and a WS `camera_log` message; `raw_log` holds the reason for warnings and errors.
 
@@ -246,6 +246,7 @@ PostgreSQL holds `cameras` (`id` UUIDv7, `name`, unique `path`, server-only `rts
 | GLib thread owns the graph | No locks around multi-step mutations | Every command hops threads; one serialization point |
 | Status in RAM, logs in DB | Cheap updates; durable incident history | Status resets on restart (rebuilt within seconds) |
 | REST for tracks, WS for signaling | Per-tile HTTP errors; one multiplexed WS | Two channels to keep consistent |
+| No Redis or other shared store | One backend and one Postgres to run; nothing extra to deploy for a single-instance, localhost system | No connection, rate or quota limits on API clients (L15) |
 
 ## 12. Limitations and known gaps
 
@@ -258,13 +259,14 @@ PostgreSQL holds `cameras` (`id` UUIDv7, `name`, unique `path`, server-only `rts
 | L5 | VA-API on the test host: CQP only, ignores keyframe requests, ~3 s pause after resize | Not a drop-in replacement | Enable HuC; test NVENC |
 | L6 | Every enabled camera is decoded continuously | First limit at 80+ channels with software decode | Hardware decode; decode on demand |
 | L7 | No STUN/TURN; host networking required | LAN/localhost only | STUN/TURN, fixed UDP port range |
-| L8 | No authentication; `rtsp_url` returned as stored; no WS or body limits | Unsafe outside localhost | [tech-debt.md](tech-debt.md) SEC-1..SEC-5 |
+| L8 | No authentication; `rtsp_url` returned as stored | Unsafe outside localhost | [tech-debt.md](tech-debt.md) SEC-2, SEC-5 |
 | L9 | A camera ceiling edit during a tile's subscribe is not pushed to that tile | It runs under the old ceiling until its next PATCH | Re-check the camera after `open_track` |
 | L10 | No camera restart endpoint | Toggle `enabled` to force a reconnect | `POST /api/cameras/{id}/restart` |
 | L11 | `per_worker` metrics are empty (single process) | No per-channel CPU/RAM | Comes with workers |
 | L12 | A broken peer connection or WS drop closes the whole session | Every tile of the tab re-subscribes | Accepted; about one offer/answer round trip |
 | L13 | Mid-stream resolution change verified only in Chromium | Possible glitches elsewhere | Test Firefox and Safari |
 | L14 | Bitrate and encoder-session budgets are placeholders | Under-protection on hardware with session limits | Measure per deployment |
+| L15 | No limits on API clients: WS connections are unbounded, request bodies have no size cap, `GET /api/cameras` has no pagination and camera creation has no quota | A client can exhaust sockets, RAM or the camera table; every WS client adds to each 1 s metrics broadcast | Accepted (§11): limits are deferred to a rate-limiting layer with a shared store such as Redis, which this design does not add. [tech-debt.md](tech-debt.md) SEC-1, SEC-3, SEC-4 |
 
 ## 13. Related documents
 

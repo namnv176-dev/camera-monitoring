@@ -1,32 +1,39 @@
 # Tech debt: backend
 
-Danh sách nợ kỹ thuật đã biết của `backend/`, chưa xử lý. Nguồn: review bảo mật bằng Codex (chỉ đọc) ngày 2026-12-11, đã đối chiếu từng mục với code; cộng thêm các điểm còn dở ghi nhận trong lúc triển khai.
+Known technical debt in `backend/`. Sources: a read-only security review by Codex on 2026-12-11, with every item checked against the code, plus gaps noted during implementation. Last checked against the code on 2026-12-14.
 
-Mức độ là đánh giá sau khi đối chiếu, không phải mức Codex gán (Codex xếp cả 5 mục bảo mật là HIGH). Không có mục nào ở mức critical.
+Severities are our assessment after that check, not the ones Codex assigned (Codex rated all five security items HIGH). No item is critical.
 
-## Bảo mật và độ bền
+Status values: **Open** (to be fixed), **Accepted** (a known gap kept on purpose, recorded in [architecture.md §12](architecture.md#12-limitations-and-known-gaps)), **Resolved** (listed at the end for history).
 
-| # | Vấn đề | Mức | Vị trí | Kịch bản | Hướng sửa |
-|---|---|---|---|---|---|
-| SEC-1 | WebSocket `/ws` không giới hạn số kết nối; client chậm bị loại khỏi danh sách broadcast nhưng socket vẫn mở | High | `app/realtime/hub.py` (`connect`, `broadcast`), `app/api/ws.py` | Mở hàng nghìn kết nối `/ws`: tốn socket, RAM, mỗi lần broadcast metrics (1 s) nhân theo số client. Ngoài ra client chậm quá `SEND_TIMEOUT_S` sẽ âm thầm ngừng nhận cập nhật mà không bị ngắt, FE không biết để kết nối lại | Giới hạn tổng số kết nối (và theo IP) trước khi `accept`; khi gửi lỗi/timeout thì `close()` socket thay vì chỉ `discard`; cân nhắc hàng đợi gửi có giới hạn cho từng client |
-| SEC-2 | `rtsp_url` trả nguyên văn trong `GET /api/cameras` và `GET /api/cameras/{id}` | High khi API mở ra ngoài localhost | `app/schemas/camera.py` (`CameraRead.rtsp_url`) | URL dạng `rtsp://user:pass@host/...` lộ thông tin đăng nhập camera cho bất kỳ ai gọi được API (hiện chưa có auth) | Che password khi trả ra (`rtsp://user:***@host/...`); PATCH không gửi `rtsp_url` thì giữ nguyên giá trị cũ. Cần sửa FE kèm theo: `CameraForm` đang hiển thị và gửi lại `rtsp_url` |
-| SEC-3 | Không giới hạn kích thước body HTTP | Medium–High | `app/main.py` (`FastAPI(...)`) | Gửi JSON rất lớn (kể cả chunked) tới `POST`/`PATCH /api/cameras`: body được đọc hết vào RAM trước khi validate | Đặt `max_body_size` (FastAPI 0.167 đã hỗ trợ) ở mức nhỏ, vd 64 KiB, trả `413` |
-| SEC-4 | `GET /api/cameras` không phân trang, không giới hạn số camera được tạo | Medium | `app/services/cameras.py` (`list`, `create`) | Spam `POST /api/cameras` với `path` khác nhau, sau đó mỗi lần list phải nạp và serialize toàn bộ bảng | Thêm giới hạn số camera (hệ thống nhắm tới 32 kênh) hoặc `limit`/`offset` cho list. Nếu thêm phân trang phải cập nhật FE (`listCameras` đang nhận mảng) |
-| SEC-5 | Compose dùng mật khẩu Postgres mặc định `orbro`; app kết nối bằng chính tài khoản superuser | Medium (dev) | `docker-compose.yml` (service `postgres`), `backend/.env.example` | Chỉ mở trên `127.0.0.1`, nhưng trên máy dùng chung, bất kỳ process nào cũng đăng nhập được với quyền superuser và đọc/xoá dữ liệu | Bắt buộc truyền mật khẩu (`${POSTGRES_PASSWORD:?}`); tạo role riêng không phải superuser cho app; đổi mật khẩu trên volume đã khởi tạo bằng giá trị mặc định |
+## Security and robustness
 
-## Chức năng còn dở
+| # | Issue | Severity | Status | Location | Scenario | Fix |
+|---|---|---|---|---|---|---|
+| SEC-1 | WebSocket `/ws` has no connection limit; a slow client is removed from the broadcast list but its socket stays open | High | Limit: Accepted (L15). Socket left open: Open | `app/realtime/hub.py` (`connect`, `broadcast`), `app/api/ws.py` | Opening thousands of `/ws` connections costs sockets and RAM, and each 1 s metrics broadcast scales with the client count. A client slower than `SEND_TIMEOUT_S` silently stops receiving updates without being disconnected, so the frontend never knows to reconnect | Limit: deferred with the other client limits, since the design adds no shared store such as Redis (architecture §11, L15). Socket: on a send error or timeout, `close()` the socket instead of only discarding it; consider a bounded per-client send queue |
+| SEC-2 | Camera credentials are returned in plain text by `GET /api/cameras` and `GET /api/cameras/{id}` | High once the API is exposed beyond localhost | Open | `app/schemas/camera.py` (`_check_rtsp_url`, `CameraRead.rtsp_url`, `CameraRead.source_url`) | `rtsp_url` now holds the server only (migration 0002), but `_check_rtsp_url` keeps the netloc, so `rtsp://user:pass@host:8554` is stored and returned as is. Both `rtsp_url` and the derived `source_url` expose it to anyone who can reach the API (there is no auth yet) | Mask the password in responses (`rtsp://user:***@host`) for both fields; a PATCH without `rtsp_url` keeps the stored value. The frontend must change too: `CameraForm` shows and resubmits `rtsp_url` |
+| SEC-3 | No HTTP request body size limit | Medium–High | Accepted (L15) | `app/main.py` (`FastAPI(...)`) | A very large JSON body (chunked included) sent to `POST`/`PATCH /api/cameras` is read fully into RAM before validation | Set `max_body_size` (supported since FastAPI 0.167) to a small value, e.g. 64 KiB, and return `413`. This one needs no shared store and can be done in-process if the decision is revisited |
+| SEC-4 | `GET /api/cameras` has no pagination and camera creation has no quota | Medium | Accepted (L15) | `app/services/cameras.py` (`list`, `create`) | Spamming `POST /api/cameras` with distinct `path` values makes every list load and serialize the whole table | Cap the number of cameras (the system targets 32 channels) or add `limit`/`offset` to the list. Pagination also requires a frontend change (`listCameras` expects an array) |
+| SEC-5 | Compose uses the default Postgres password `orbro`, and the app connects as that superuser | Medium (dev) | Open | `docker-compose.yml` (service `postgres`), `backend/.env.example` | The port is bound to `127.0.0.1` only, but on a shared machine any local process can log in as superuser and read or delete data | Require a password (`${POSTGRES_PASSWORD:?}`); create a non-superuser role for the app; change the password on volumes already initialized with the default |
 
-| # | Vấn đề | Vị trí | Ghi chú |
+## Unfinished functionality
+
+| # | Issue | Status | Location | Notes |
+|---|---|---|---|---|
+| FN-1 | The first GPU sample after startup is `gpu: null` on Intel | Open | `app/metrics/gpu.py` (`IntelRc6Provider`) | Busy% comes from the RC6 delta between two reads, so the first read has nothing to compare with. Prime one read in `__init__` |
+
+## Environment
+
+| # | Issue | Status | Notes |
 |---|---|---|---|
-| FN-1 | Lần đo GPU đầu tiên sau khi khởi động trả `gpu: null` trên Intel | `app/metrics/gpu.py` (`IntelRc6Provider`) | Provider tính busy% từ chênh lệch RC6 giữa 2 lần đọc nên lần đầu chưa có số. Có thể đọc mồi một lần khi khởi tạo |
-| FN-2 | `StatusRegistry` mới là stub: trạng thái suy ra từ `enabled` (`DISABLED` / `DISCONNECTED`) | `app/services/status.py` | Chờ phần stream gọi `set()` / `remove()` |
-| FN-3 | Chưa có nơi gọi `CameraLogService.record()` | `app/services/camera_logs.py` | Chờ phần stream (supervisor) gửi log có cấu trúc |
-| FN-4 | FE chưa khớp contract mới | `frontend/src/types.ts`, `src/api/*`, `CameraForm` | `Camera` thiếu `path`; `CameraEvent` → `CameraLog`; `listEvents` → `GET /api/cameras/logs` với `offset` + `path`, nhận `{items,total,limit,offset}`; WS `event` → `camera_log`; `RESOLUTION_OPTIONS` khớp enum mới |
-| FN-5 | `MediaEngine` is a placeholder: no SourceBin / TrackBin / webrtcbin yet; graph commands raise `NotImplementedError` | `app/media/engine.py` | Bridge, `MediaService` and lifespan are done (docs/gstreamer_control_plane_threading.md). Next: SourceBin + watchdog + reconnect, then `add_source` for each enabled camera at startup (doc §5 step 4) |
+| ENV-1 | `uv` creates the venv with Python 3.14 instead of 3.12 | Open | `requires-python = ">=3.12"` and ruff targets py312. Add `backend/.python-version` to pin it |
+| ENV-2 | `postgres:16-alpine` instead of 17 as originally planned | Accepted | Chosen because the image download was slow during implementation; the schema does not depend on the version |
 
-## Môi trường
+## Resolved
 
-| # | Vấn đề | Ghi chú |
+| # | Issue | Resolution |
 |---|---|---|
-| ENV-1 | `uv` tạo venv bằng Python 3.14 thay vì 3.12 | `requires-python = ">=3.12"`, ruff kiểm theo chuẩn py312. Nếu cần cố định thì thêm `backend/.python-version` |
-| ENV-2 | Dùng `postgres:16-alpine` thay vì 17 như kế hoạch ban đầu | Do mạng tải image chậm lúc triển khai; schema không phụ thuộc phiên bản |
+| FN-2 | `StatusRegistry` was a stub that derived state from `enabled` only | The media event consumer now calls `StatusRegistry.set()` on every source state change (`app/media/service.py`). `get()` still falls back to `DISCONNECTED`/`DISABLED` for a camera with no runtime status yet |
+| FN-3 | Nothing called `CameraLogService.record()` | Every source state change is recorded as a `camera_logs` row and pushed over WS (`app/media/service.py`) |
+| FN-4 | Frontend out of step with the API contract | `Camera.path`, `CameraLog`/`CameraLogPage`, `listCameraLogs` (`GET /api/cameras/logs` with `offset` and `path`), WS `camera_log`, and `RESOLUTION_OPTIONS` matching the backend enum are all in place (`frontend/src/types.ts`, `src/api/cameraLogs.ts`, `src/config.ts`) |
+| FN-5 | `MediaEngine` was a placeholder raising `NotImplementedError` | Implemented: SourceBin with watchdog and reconnect, TrackBin, `webrtcbin` sessions, and registration of enabled cameras at startup (`app/media/engine.py`, `app/services/cameras.py`) |
