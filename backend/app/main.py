@@ -104,7 +104,12 @@ async def _start_media(
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    logging.basicConfig(level=settings.log_level)
+    # Timestamps are needed to line media events up with access logs and camera edits; the default format
+    # has none, which turned the last stall investigation into a `docker logs -t` reconstruction.
+    logging.basicConfig(
+        level=settings.log_level,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
 
     app = FastAPI(title=settings.app_name, lifespan=lifespan)
     app.add_middleware(

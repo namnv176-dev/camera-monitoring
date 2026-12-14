@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 from gi.repository import Gst
 
 from app.media.config import MediaSettings
+from app.media.logfmt import redact_url
 
 log = logging.getLogger(__name__)
 
@@ -67,7 +68,7 @@ def build_rtsp_ingest(url: str, settings: MediaSettings, post_to_glib: PostToGli
         # A buffer pushed into a still-unlinked pad returns NOT_LINKED and kills the stream (spike
         # findings), so block here and link on the GLib thread (threading doc rule 4).
         probe_id = pad.add_probe(Gst.PadProbeType.BLOCK_DOWNSTREAM, _keep_blocked)
-        post_to_glib(_link_and_unblock, pad, depay_sink, probe_id)
+        post_to_glib(_link_and_unblock, pad, depay_sink, probe_id, redact_url(url))
 
     src.connect("pad-added", on_pad_added)
     return bin_
@@ -77,11 +78,11 @@ def _keep_blocked(_pad: Gst.Pad, _info: Gst.PadProbeInfo) -> Gst.PadProbeReturn:
     return Gst.PadProbeReturn.OK
 
 
-def _link_and_unblock(pad: Gst.Pad, sink: Gst.Pad, probe_id: int) -> None:
+def _link_and_unblock(pad: Gst.Pad, sink: Gst.Pad, probe_id: int, url: str) -> None:
     if not sink.is_linked():
         result = pad.link(sink)
         if result != Gst.PadLinkReturn.OK:
-            log.warning("rtspsrc pad %s link failed: %s", pad.get_name(), result.value_nick)
+            log.warning("rtspsrc pad %s link failed: %s url=%s", pad.get_name(), result.value_nick, url)
     pad.remove_probe(probe_id)
 
 

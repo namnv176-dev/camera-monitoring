@@ -16,12 +16,15 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from gi.repository import Gst
+import gi
 
-from app.media.config import MediaSettings
-from app.media.events import TrackConfig
-from app.media.gst.encoders import Encoder
-from app.media.policy import SourceInfo, framerate_fraction
+gi.require_version("GstVideo", "1.0")
+from gi.repository import Gst, GstVideo  # noqa: E402
+
+from app.media.config import MediaSettings  # noqa: E402
+from app.media.events import TrackConfig  # noqa: E402
+from app.media.gst.encoders import Encoder  # noqa: E402
+from app.media.policy import SourceInfo, framerate_fraction  # noqa: E402
 
 PostToGlib = Callable[..., None]
 # (subscription_id, width, height, fps_num, fps_den), called on the GLib thread
@@ -112,6 +115,11 @@ class TrackBin:
             pay.set_property("seqnum-offset", seqnum_offset)
         self._pay = pay
         rtp_caps = _make("capsfilter")
+        # The output gate sits on whole H.264 access units, before the payloader: there a keyframe is
+        # recognizable (no DELTA_UNIT flag), and nothing dropped ever consumes RTP sequence numbers.
+        self._gate_pad = au_caps.get_static_pad("src")
+        self._gate: _OutputGate | None = None
+        self._gate_probe: int | None = None
         # profile-level-id is pinned here: rtph264pay alone advertises no level and per-resolution
         # sprop-parameter-sets; this field makes the offer carry exactly the negotiated ceiling (spike T0.5).
         # The SSRC is pinned too: an offer is created before the new branch has pushed caps, so webrtcbin
@@ -180,6 +188,28 @@ class TrackBin:
     def set_bitrate(self, kbps: int) -> None:
         self.encoder.set_bitrate(self.encoder_elements, kbps)
 
+    def hold_output(self) -> None:
+        """Drop encoded frames before the payloader until release_output() and the next keyframe.
+
+        Events still pass, so caps and segment are in place when frames start flowing.
+        """
+        if self._gate is None:
+            self._gate = _OutputGate()
+            self._gate_probe = self._gate_pad.add_probe(
+                Gst.PadProbeType.BUFFER | Gst.PadProbeType.BUFFER_LIST, self._gate
+            )
+
+    def release_output(self) -> None:
+        gate = self._gate
+        if gate is None or not gate.holding:
+            return
+        gate.holding = False
+        # The keyframe at the start of this branch was dropped while held. Ask for a new one instead of
+        # waiting for the GOP (up to 2 s); the gate passes nothing before it. Encoders that ignore
+        # force-key-unit (VA-API here) fall back to the next GOP keyframe.
+        enc_src = self.encoder_elements[-1].get_static_pad("src")
+        enc_src.send_event(GstVideo.video_event_new_upstream_force_key_unit(Gst.CLOCK_TIME_NONE, True, 0))
+
     def next_seqnum(self) -> int:
         """The sequence number the next track on the same slot must start at (SRTP replay window)."""
         return (self._pay.get_property("seqnum") + 1) & 0xFFFF
@@ -194,6 +224,9 @@ class TrackBin:
         for pad, probe_id in self._probes:
             pad.remove_probe(probe_id)
         self._probes.clear()
+        if self._gate is not None and not self._gate.opened and self._gate_probe is not None:
+            self._gate_pad.remove_probe(self._gate_probe)
+        self._gate = self._gate_probe = None
         self._on_output_caps = None
         self._post = None
 
@@ -243,6 +276,33 @@ class TrackBin:
                     self._on_output_caps, self.subscription_id, w, h, num if ok_f else 0, den if ok_f else 1
                 )
         return Gst.PadProbeReturn.OK
+
+
+class _OutputGate:
+    """Streaming-thread half of TrackBin.hold_output: drops frames while held, then until a keyframe.
+
+    Starting the stream on a P-frame is not just a delay: a decoder handed P-frames without the SPS/PPS
+    that precede an IDR decodes them against whatever parameters it has. Measured with the FakeBrowser:
+    the first frames of 3 of 4 bundled tracks came out at another track's size until the next IDR.
+    A separate object, not a TrackBin method, so the probe does not hold the TrackBin (see dispose).
+    """
+
+    def __init__(self) -> None:
+        self.holding = True  # written by the GLib thread; a bool store is atomic under the GIL
+        self.opened = False
+
+    def __call__(self, _pad: Gst.Pad, info: Gst.PadProbeInfo) -> Gst.PadProbeReturn:
+        if self.holding:
+            return Gst.PadProbeReturn.DROP
+        buf = info.get_buffer()
+        if buf is None:  # a buffer list: its first buffer starts the access unit
+            buffers = info.get_buffer_list()
+            buf = buffers.get(0) if buffers is not None and buffers.length() > 0 else None
+        if buf is None or buf.has_flags(Gst.BufferFlags.DELTA_UNIT):
+            return Gst.PadProbeReturn.DROP
+        self.opened = True
+        # REMOVE passes this keyframe on and takes the probe off the pad: no per-frame cost afterwards.
+        return Gst.PadProbeReturn.REMOVE
 
 
 def _drop_reconfigure(_pad: Gst.Pad, info: Gst.PadProbeInfo) -> Gst.PadProbeReturn:

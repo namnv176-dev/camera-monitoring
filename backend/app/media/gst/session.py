@@ -70,8 +70,12 @@ class PeerSession:
         post_event: PostEvent,
         negotiation_timeout_s: float,
         silence_timeout_s: float = 6.0,
+        on_media_ready: Callable[[str], None] | None = None,
     ) -> None:
         self.session_id = session_id
+        # Called on the GLib thread whenever more tracks may be able to send: on the first CONNECTED and
+        # after every applied answer. The engine decides per track (see MediaEngine._open_gates).
+        self._on_media_ready = on_media_ready
         self._pipeline = pipeline
         self._post = post_to_glib
         self._post_event = post_event
@@ -92,7 +96,12 @@ class PeerSession:
         self.dirty = False
         self.offers_sent = 0
         self.closed = False
+        self._stopped = False
         self.connection_state = "NEW"
+        # True from the first CONNECTED on. CONNECTED needs both ICE and DTLS, and DTLS is what lifts
+        # transportsendbin's RTP block; that block never comes back, so a later DISCONNECTED does not reset
+        # this. The engine keeps TrackBin output gated until then.
+        self.transport_ready = False
 
         self.webrtc = Gst.ElementFactory.make("webrtcbin", f"webrtc-{session_id}")
         if self.webrtc is None:
@@ -221,6 +230,8 @@ class PeerSession:
             return
         self.answered_revision = revision
         self.phase = "idle"
+        if self._on_media_ready is not None:
+            self._on_media_ready(self.session_id)
         if self.dirty:
             self.request_negotiation()
 
@@ -238,11 +249,19 @@ class PeerSession:
         if not self.closed:
             self.webrtc.emit("add-ice-candidate", mline_index, candidate)
 
+    def stop(self) -> None:
+        """Set webrtcbin to NULL; idempotent. Split from close() so the engine can stop the transport
+        before the TrackBins feeding it (see MediaEngine._close_session)."""
+        if self._stopped:
+            return
+        self._stopped = True
+        self.webrtc.set_state(Gst.State.NULL)
+
     def close(self) -> None:
         if self.closed:
             return
         self.closed = True
-        self.webrtc.set_state(Gst.State.NULL)
+        self.stop()
         # The probes hold a bound method of this object: drop them so the cycle through C is broken.
         for pad, probe_id in self._inbound_probes:
             pad.remove_probe(probe_id)
@@ -276,8 +295,12 @@ class PeerSession:
         if state != self.connection_state and not self.closed:
             self.connection_state = state
             self._post_event(SessionStateEvent(self.session_id, state, message=message))
-        if state == "CONNECTED":
+        if state == "CONNECTED" and not self.closed:
             self._watch_inbound()
+            if not self.transport_ready:
+                self.transport_ready = True
+                if self._on_media_ready is not None:
+                    self._on_media_ready(self.session_id)
 
     # ---- liveness (GLib thread, except the probe) --------------------------------------------------------
 

@@ -18,6 +18,7 @@ from gi.repository import Gst
 from app.core.enums import ChannelState
 from app.media.config import MediaSettings
 from app.media.gst.ingest import IngestFactory, PostToGlib
+from app.media.logfmt import source_ref
 from app.media.policy import SourceInfo
 from app.media.rates import RateMeter
 
@@ -40,9 +41,12 @@ class SourceBin:
         ingest_factory: IngestFactory,
         post_to_glib: PostToGlib,
         on_ingest_ended: Callable[[uuid.UUID, int, str], None] | None = None,
+        path: str | None = None,
     ) -> None:
         self.source_id = source_id
         self.url = url
+        # Camera path, for logs only: the engine addresses sources by id and never derives behavior from it.
+        self.path = path
         self.counters = SourceCounters()
         self.info: SourceInfo | None = None
         self.ingest: Gst.Bin | None = None
@@ -71,6 +75,10 @@ class SourceBin:
             tee_sink.add_probe(Gst.PadProbeType.EVENT_DOWNSTREAM, self._on_event),
         ]
         self.tee.sync_state_with_parent()
+
+    @property
+    def ref(self) -> str:
+        return source_ref(self.source_id, self.path, self.url)
 
     # ---- ingest lifecycle (GLib thread) ----------------------------------------------------------------
 

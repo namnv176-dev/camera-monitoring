@@ -31,6 +31,7 @@ from app.media.events import (
     TrackConfig,
     TrackStateEvent,
 )
+from app.media.logfmt import source_ref
 from app.media.ops import OpResult, SubscriptionOps
 from app.media.protocol import MediaEngineProtocol
 from app.realtime.hub import Hub
@@ -89,6 +90,9 @@ class MediaService:
         self._signal_router = signal_router
         self._subs: dict[str, SubscriptionOps] = {}
         self._sub_sessions: dict[str, str] = {}  # subscription_id -> session_id
+        # Log context only: which camera each track shows, so track lines carry its path and URL.
+        self._sub_sources: dict[str, uuid.UUID] = {}
+        self._source_refs: dict[uuid.UUID, str] = {}
         self._tasks: list[asyncio.Task[None]] = []
         self._consumer: asyncio.Task[None] | None = None
         self._stopped = False
@@ -162,6 +166,7 @@ class MediaService:
         )
         self._subs[subscription_id] = ops
         self._sub_sessions[subscription_id] = session_id
+        self._sub_sources[subscription_id] = source_id
         try:
             built = await ops.open(
                 lambda: self._bridge.call(
@@ -169,8 +174,7 @@ class MediaService:
                 )
             )
         except BaseException:
-            self._subs.pop(subscription_id, None)
-            self._sub_sessions.pop(subscription_id, None)
+            self._forget(subscription_id)
             raise
         effective = built.get("effective_config") if isinstance(built, dict) else None
         return subscription_id, effective if isinstance(effective, TrackConfig) else None
@@ -181,8 +185,7 @@ class MediaService:
             return await ops.unsubscribe()
         finally:
             if ops.closed:
-                self._subs.pop(subscription_id, None)
-                self._sub_sessions.pop(subscription_id, None)
+                self._forget(subscription_id)
 
     async def set_track_config(self, subscription_id: str, config: TrackConfig) -> OpResult:
         return await self._get_ops(subscription_id).set_track_config(config)
@@ -201,8 +204,8 @@ class MediaService:
     async def close_session(self, session_id: str) -> None:
         """Drop every subscription of a session and its webrtcbin (client gone or closed the tab)."""
         for sub_id in [s for s, sess in self._sub_sessions.items() if sess == session_id]:
-            ops = self._subs.pop(sub_id, None)
-            self._sub_sessions.pop(sub_id, None)
+            ops = self._subs.get(sub_id)
+            self._forget(sub_id)
             if ops is not None:
                 # Pending (not yet dispatched) configs must not reach the engine after the close.
                 ops.cancel_all()
@@ -210,14 +213,29 @@ class MediaService:
 
     # ---- sources: one ingest per enabled camera, independent of viewers (ADR-01) ----------------------
 
-    async def add_source(self, source_id: uuid.UUID, url: str) -> None:
-        await self._bridge.call(self._engine.add_source, source_id, url)
+    async def add_source(self, source_id: uuid.UUID, url: str, path: str | None = None) -> None:
+        self._source_refs[source_id] = source_ref(source_id, path, url)
+        await self._bridge.call(self._engine.add_source, source_id, url, path)
 
-    async def update_source(self, source_id: uuid.UUID, url: str) -> None:
-        await self._bridge.call(self._engine.update_source, source_id, url)
+    async def update_source(self, source_id: uuid.UUID, url: str, path: str | None = None) -> None:
+        self._source_refs[source_id] = source_ref(source_id, path, url)
+        await self._bridge.call(self._engine.update_source, source_id, url, path)
 
     async def remove_source(self, source_id: uuid.UUID) -> None:
         await self._bridge.call(self._engine.remove_source, source_id)
+        # Kept until the engine confirms: track events of this source still arrive during the removal.
+        self._source_refs.pop(source_id, None)
+
+    def _forget(self, subscription_id: str) -> None:
+        self._subs.pop(subscription_id, None)
+        self._sub_sessions.pop(subscription_id, None)
+        self._sub_sources.pop(subscription_id, None)
+
+    def _track_ref(self, subscription_id: str) -> str:
+        source_id = self._sub_sources.get(subscription_id)
+        if source_id is None:
+            return "path=- url=- source=-"
+        return self._source_refs.get(source_id) or source_ref(source_id, None, None)
 
     def _get_ops(self, subscription_id: str) -> SubscriptionOps:
         ops = self._subs.get(subscription_id)
@@ -251,12 +269,17 @@ class MediaService:
                 else:
                     await self._signal_router(event)
             case TrackStateEvent():
-                log.info(
-                    "track %s -> %s (rev %s)%s",
+                # A track's own message (stalled, failure reason, rollback) is what an operator looks for.
+                level = logging.WARNING if event.message or event.state == "FAILED" else logging.INFO
+                log.log(
+                    level,
+                    "track %s -> %s (rev %s)%s: session=%s %s",
                     event.subscription_id,
                     event.state,
                     event.config_revision,
-                    f": {event.message}" if event.message else "",
+                    f" [{event.message}]" if event.message else "",
+                    event.session_id,
+                    self._track_ref(event.subscription_id),
                 )
                 await self._route_state(event)
             case SessionStateEvent():

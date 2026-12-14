@@ -277,7 +277,10 @@ async def handle_client_message(raw: str, session: SignalingSession, media: "Med
         await _apply_signal(signal, session, media)
     except COMMAND_ERRORS as exc:
         # str(TimeoutError()) is empty.
-        session.send("error", {"message": str(exc) or "media engine did not respond in time"})
+        message = str(exc) or "media engine did not respond in time"
+        # The error frame only reaches the browser; without this the server keeps no trace of the refusal.
+        log.warning("session %s: signal rejected (%s): %s", session.session_id, type(exc).__name__, message)
+        session.send("error", {"message": message})
 
 
 async def _apply_signal(signal: ClientSignal, session: SignalingSession, media: "MediaService") -> None:

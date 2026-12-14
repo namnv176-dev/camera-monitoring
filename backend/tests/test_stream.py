@@ -61,7 +61,7 @@ class FakeMedia:
     async def close_session(self, session_id: str) -> None:
         self.calls.append(("close", session_id))
 
-    async def add_source(self, source_id: uuid.UUID, url: str) -> None:
+    async def add_source(self, source_id: uuid.UUID, url: str, path: str | None = None) -> None:
         self.calls.append(("add_source", source_id, url))
 
     async def remove_source(self, source_id: uuid.UUID) -> None:

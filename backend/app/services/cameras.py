@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ConflictError, NotFoundError
 from app.media.errors import MediaError
+from app.media.logfmt import source_ref
 from app.models.camera import Camera
 from app.realtime.hub import Hub
 from app.realtime.signaling import SignalingRegistry
@@ -116,9 +117,13 @@ class CameraService:
             return
         try:
             # Idempotent, and hot-applies a changed URL (rebuilds only the ingest, stream doc §8 T0.4).
-            await self.media.add_source(camera.id, camera.source_url)
+            await self.media.add_source(camera.id, camera.source_url, path=camera.path)
         except (MediaError, TimeoutError):
-            log.warning("could not register camera %s with the media engine", camera.id, exc_info=True)
+            log.warning(
+                "could not register camera with the media engine: %s",
+                source_ref(camera.id, camera.path, camera.source_url),
+                exc_info=True,
+            )
 
     async def _apply_ceiling(self, camera: Camera) -> None:
         """Re-apply the camera's fps/resolution ceiling to every open track of it, without renegotiation.
@@ -183,8 +188,12 @@ async def register_enabled_cameras(
     registered = 0
     for camera in cameras:
         try:
-            await media.add_source(camera.id, camera.source_url)
+            await media.add_source(camera.id, camera.source_url, path=camera.path)
             registered += 1
         except (MediaError, TimeoutError):
-            log.warning("could not register camera %s with the media engine", camera.id, exc_info=True)
+            log.warning(
+                "could not register camera with the media engine: %s",
+                source_ref(camera.id, camera.path, camera.source_url),
+                exc_info=True,
+            )
     return registered

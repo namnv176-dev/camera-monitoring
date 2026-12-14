@@ -8,6 +8,7 @@ subscription ids in the URL.
 
 import contextlib
 import dataclasses
+import logging
 import uuid
 from typing import TYPE_CHECKING
 
@@ -37,6 +38,8 @@ from app.schemas.stream import (
     StreamUpdateRead,
     TrackConfigRead,
 )
+
+log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from app.media.service import MediaService
@@ -176,4 +179,7 @@ def _http_error(exc: MediaError | TimeoutError) -> AppError:
         return NotFoundError(message)
     # SourceNotFoundError lands here too: the camera exists and is enabled in the DB (checked first),
     # so an unregistered source is a transient sync gap, not a missing resource.
+    # Only the 503 path is logged: the cases above are client mistakes, while an HTTPException raised for
+    # an unhealthy engine would otherwise leave nothing but an access-log line with no reason.
+    log.warning("media command failed (%s): %s", type(exc).__name__, message)
     return ServiceUnavailableError(message)

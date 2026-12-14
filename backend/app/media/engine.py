@@ -8,6 +8,9 @@ sessions (§5) and the encode budget (§4.4), and implements the lifecycles of �
   session's webrtcbin and set it PLAYING, and only then link it to the Raw Tee, so no buffer ever
   enters a half-built or non-playing branch (which would return FLUSHING into the tee).
 - unsubscribe (§6.2): release the tee pad, stop and remove the TrackBin, park the webrtcbin slot.
+- session close: release the tee pads, stop the webrtcbin, then stop the TrackBins (see _close_session).
+- output gate: a TrackBin drops its RTP until its session is CONNECTED and has an answer covering the
+  track's m-line (see build_track and _open_gates).
 - reconfigure (§6.3): bitrate via the encoder property; FPS/resolution via the raw capsfilter, committed
   when the new caps are seen at the encoder output and rolled back on timeout.
 - source failure (threading doc §4.7): watchdog tick + reconnect backoff on GLib timeouts, rebuilding
@@ -50,6 +53,7 @@ from app.media.gst.ingest import IngestFactory, default_ingest_factory  # noqa: 
 from app.media.gst.session import PeerSession, Slot  # noqa: E402
 from app.media.gst.source_bin import SourceBin  # noqa: E402
 from app.media.gst.track_bin import TrackBin  # noqa: E402
+from app.media.logfmt import source_ref  # noqa: E402
 from app.media.policy import TrackConfigPolicy, framerate_fraction  # noqa: E402
 from app.media.protocol import MediaEngineProtocol  # noqa: E402, F401 - re-exported for callers
 from app.media.rates import RateMeter  # noqa: E402
@@ -184,12 +188,14 @@ class MediaEngine:
 
     # ---- sources ------------------------------------------------------------------------------------
 
-    def add_source(self, source_id: uuid.UUID, rtsp_url: str) -> None:
+    def add_source(self, source_id: uuid.UUID, rtsp_url: str, path: str | None = None) -> None:
         self._bridge.assert_glib_thread()
         existing = self._sources.get(source_id)
         if existing is not None:
+            if path is not None:
+                existing.path = path
             if existing.url != rtsp_url:
-                self.update_source(source_id, rtsp_url)
+                self.update_source(source_id, rtsp_url, path)
             return
         source = SourceBin(
             source_id,
@@ -199,24 +205,30 @@ class MediaEngine:
             ingest_factory=self._ingest_factory,
             post_to_glib=self._post,
             on_ingest_ended=self._on_ingest_ended,
+            path=path,
         )
         self._sources[source_id] = source
-        self._emit(SourceStateEvent(source_id, ChannelState.CONNECTING))
+        log.info("source added: %s", source.ref)
+        self._report_source(source, ChannelState.CONNECTING)
         self._start_attempt(source)
 
-    def update_source(self, source_id: uuid.UUID, rtsp_url: str) -> None:
+    def update_source(self, source_id: uuid.UUID, rtsp_url: str, path: str | None = None) -> None:
         """Hot-apply a new URL: rebuild only the ingest; tee, tracks and sessions stay (spike T0.4)."""
         self._bridge.assert_glib_thread()
         source = self._get_source(source_id)
+        previous = source.ref
+        if path is not None:
+            source.path = path
         if source.url == rtsp_url and source.ingest is not None:
             return
         source.url = rtsp_url
+        log.info("source URL changed: %s (was %s)", source.ref, previous)
         self._cancel_retry(source_id)
         source.stop_ingest()
         source.attempt = 0
         source.disconnected_reported = False
         source.state = ChannelState.RESTARTING
-        self._emit(SourceStateEvent(source_id, ChannelState.RESTARTING, message="source URL changed"))
+        self._report_source(source, ChannelState.RESTARTING, "source URL changed")
         self._start_attempt(source)
 
     def remove_source(self, source_id: uuid.UUID) -> None:
@@ -235,6 +247,21 @@ class MediaEngine:
         source.destroy()
         del self._sources[source_id]
         self._bridge.clear_stats(str(source_id))
+        log.info("source removed: %s", source.ref)
+
+    def _report_source(self, source: SourceBin, state: ChannelState, message: str | None = None) -> None:
+        """Emit a source state change and log it with the camera's path and URL.
+
+        The event feeds status and camera_logs, which only carry the camera id; the log line is what an
+        operator greps by path or URL when a camera misbehaves, so every transition gets one.
+        """
+        self._emit(SourceStateEvent(source.source_id, state, message=message))
+        level = _LOG_LEVEL_BY_STATE.get(state, logging.INFO)
+        log.log(level, "source %s: %s%s", state.value, source.ref, f" ({message})" if message else "")
+
+    def _source_ref(self, source_id: uuid.UUID) -> str:
+        source = self._sources.get(source_id)
+        return source.ref if source is not None else source_ref(source_id, None, None)
 
     def _get_source(self, source_id: uuid.UUID) -> SourceBin:
         source = self._sources.get(source_id)
@@ -255,16 +282,16 @@ class MediaEngine:
         source.attempt += 1
         if source.state in (ChannelState.CONNECTED, ChannelState.CONNECTING, ChannelState.RESTARTING):
             source.state = ChannelState.RECONNECTING
-            self._emit(SourceStateEvent(source.source_id, ChannelState.RECONNECTING, message=message))
+            self._report_source(source, ChannelState.RECONNECTING, message)
         elif source.attempt >= self.settings.disconnected_after_attempts and not source.disconnected_reported:
             # Keep retrying at the capped backoff; DISCONNECTED tells operators it is not a blip.
             source.state = ChannelState.DISCONNECTED
             source.disconnected_reported = True
-            self._emit(SourceStateEvent(source.source_id, ChannelState.DISCONNECTED, message=message))
-        log.info(
-            "source %s attempt %d failed (%s); retry in %.1fs",
-            source.source_id,
+            self._report_source(source, ChannelState.DISCONNECTED, message)
+        log.warning(
+            "source attempt %d failed: %s (%s); retry in %.1fs",
             source.attempt,
+            source.ref,
             message,
             delay,
         )
@@ -296,7 +323,7 @@ class MediaEngine:
                 source.retry_at = None
                 self._start_attempt(source)
         except Exception:
-            log.exception("reconnect of source %s failed", source_id)
+            log.exception("reconnect failed: %s", self._source_ref(source_id))
         return GLib.SOURCE_REMOVE
 
     # ---- tracks -------------------------------------------------------------------------------------------
@@ -333,6 +360,16 @@ class MediaEngine:
                 timestamp_offset=slot.timestamp_offset,
                 seqnum_offset=slot.next_seqnum,
             )
+            # Output stays gated until _open_gates, for two reasons. (1) Until DTLS sets the SRTP key,
+            # webrtcbin's transportsendbin parks every RTP buffer behind a blocking probe, and the pushing
+            # thread keeps the stream locks of all the pads it came through. A peer that never finishes
+            # DTLS (browser gone mid-handshake) parks this TrackBin's thread for good: the track stalls,
+            # and stopping the TrackBin later waits on those locks forever, freezing the GLib thread
+            # (observed on the dev stack). (2) Packets of an SSRC the receiver has not seen in an applied
+            # offer are routed to the first bundled m-line and stay there (measured: 3 of 4 rapid
+            # subscribes showed another camera). Nothing is lost by dropping: the peer could not use these
+            # packets yet. Installed before the tee link so no buffer can slip past.
+            track_bin.hold_output()
             self.pipeline.add(track_bin.bin)
             # Downstream first (stream doc §6.1 step 4), then PLAYING, then upstream: once the tee pad
             # is linked, frames flow straight into a branch that is complete and running.
@@ -393,24 +430,34 @@ class MediaEngine:
         track = self._tracks.pop(subscription_id, None)
         if track is None:  # idempotent: unsubscribe racing a disconnect (stream doc §6.2)
             return
+        self._detach_track_input(track)
+        self._stop_track_bin(track)
+        session = self._sessions.get(track.session_id)
+        if session is not None:
+            # No offer: a parked slot keeps its SDP unchanged (see session.Slot / PeerSession docstring),
+            # and the client that unsubscribed already knows the track is gone.
+            session.park_slot(track.slot)
+        self._finish_track(track, final_state, message)
+
+    def _detach_track_input(self, track: _Track) -> None:
         source = self._sources.get(track.source_id)
         if track.tee_pad is not None and source is not None:
             source.release_tee_pad(track.tee_pad)
+            track.tee_pad = None
+
+    def _stop_track_bin(self, track: _Track) -> None:
         track.bin.bin.set_state(Gst.State.NULL)
         track.slot.next_seqnum = track.bin.next_seqnum()
         if track.bin.src_pad.is_linked():
             track.bin.src_pad.unlink(track.slot.pad)
         self.pipeline.remove(track.bin.bin)
         track.bin.dispose()
-        session = self._sessions.get(track.session_id)
-        if session is not None:
-            # No offer: a parked slot keeps its SDP unchanged (see session.Slot / PeerSession docstring),
-            # and the client that unsubscribed already knows the track is gone.
-            session.park_slot(track.slot)
-        self.budget.release(subscription_id)
+
+    def _finish_track(self, track: _Track, final_state: str, message: str | None) -> None:
+        self.budget.release(track.subscription_id)
         self._emit(
             TrackStateEvent(
-                subscription_id,
+                track.subscription_id,
                 final_state,
                 track.config_revision,
                 message=message,
@@ -503,9 +550,19 @@ class MediaEngine:
             post_event=self._emit,
             negotiation_timeout_s=self.settings.negotiation_timeout_s,
             silence_timeout_s=self.settings.session_silence_timeout_s,
+            on_media_ready=self._open_gates,
         )
         self._sessions[session_id] = session
         return session
+
+    def _open_gates(self, session_id: str) -> None:
+        """GLib thread: let each track of the session send once the peer can route and decrypt it."""
+        session = self._sessions.get(session_id)
+        if session is None or not session.transport_ready:
+            return
+        for track in self._tracks.values():
+            if track.session_id == session_id and session.answered_revision >= track.min_revision:
+                track.bin.release_output()
 
     def set_remote_description(self, session_id: str, sdp: str, negotiation_revision: int) -> bool:
         self._bridge.assert_glib_thread()
@@ -529,9 +586,20 @@ class MediaEngine:
         session = self._sessions.pop(session_id, None)
         if session is None:
             return
-        for sub, track in list(self._tracks.items()):
-            if track.session_id == session_id:
-                self._remove_track(sub)
+        tracks = [t for t in self._tracks.values() if t.session_id == session_id]
+        for track in tracks:
+            del self._tracks[track.subscription_id]
+            self._detach_track_input(track)
+        # webrtcbin stops before the TrackBins, not after. A TrackBin streaming thread may be waiting inside
+        # webrtcbin (the pre-DTLS block, or any other downstream wait) while holding its pads' stream locks;
+        # stopping the TrackBin first then waits on those locks with nothing left to release them. Stopping
+        # webrtcbin flushes its sink pads and removes the DTLS block, so such a thread returns FLUSHING and
+        # the TrackBins stop at once. The output gate in build_track avoids the wait in the first place;
+        # this order keeps teardown safe from any downstream wait the gate does not cover.
+        session.stop()
+        for track in tracks:
+            self._stop_track_bin(track)
+            self._finish_track(track, "CLOSED", None)
         session.close()
 
     # ---- introspection (tests, bench, harness) -----------------------------------------------------------
@@ -593,13 +661,34 @@ class MediaEngine:
             self._on_error(msg.src, f"{err.message} ({msg.src.get_name() if msg.src else '?'})", debug)
         elif msg.type == Gst.MessageType.WARNING:
             warn, _debug = msg.parse_warning()
-            log.warning("gstreamer warning from %s: %s", msg.src.get_name() if msg.src else "?", warn.message)
+            log.warning(
+                "gstreamer warning from %s on %s: %s",
+                msg.src.get_name() if msg.src else "?",
+                self._owner_ref(msg.src),
+                warn.message,
+            )
         elif msg.type == Gst.MessageType.LATENCY and self._pipeline is not None:
             # Live sources and tracks come and go; redistribute latency when an element asks for it.
             self._pipeline.recalculate_latency()
 
+    def _owner_ref(self, obj: Gst.Object | None) -> str:
+        """Which camera, track or session a GStreamer object belongs to, for log lines."""
+        if obj is None:
+            return "pipeline"
+        for source in self._sources.values():
+            if source.owns(obj):
+                return source.ref
+        for track in self._tracks.values():
+            if obj.has_as_ancestor(track.bin.bin):
+                source = self._source_ref(track.source_id)
+                return f"track={track.subscription_id} session={track.session_id} {source}"
+        for session in self._sessions.values():
+            if session.owns(obj):
+                return f"session={session.session_id}"
+        return "pipeline"
+
     def _on_error(self, src: Gst.Object | None, message: str, debug: str | None) -> None:
-        log.warning("gstreamer error: %s | %s", message, debug)
+        log.warning("gstreamer error on %s: %s | %s", self._owner_ref(src), message, debug)
         if src is None:
             self._emit(EngineErrorEvent("pipeline", message))
             return
@@ -655,7 +744,7 @@ class MediaEngine:
                 source.state = ChannelState.CONNECTED
                 source.attempt = 0
                 source.disconnected_reported = False
-                self._emit(SourceStateEvent(source.source_id, ChannelState.CONNECTED))
+                self._report_source(source, ChannelState.CONNECTED)
             elif now - source.attempt_started > timeout:
                 self._fail_attempt(source, f"no frame within {timeout:g}s of connecting")
 
@@ -677,6 +766,8 @@ class MediaEngine:
             track.state == "NEGOTIATING"
             and session is not None
             and session.answered_revision >= track.min_revision
+            # The output gate opens only then: before it, nothing reaches the browser.
+            and session.transport_ready
             and c.last_out > 0
         ):
             track.state = "ACTIVE"
@@ -721,9 +812,7 @@ class MediaEngine:
                 # bitrate but carry no motion. Use the measured rate instead.
                 source.info = dataclasses.replace(info, fps_num=round(decode_fps), fps_den=1)
                 log.info(
-                    "source %s has variable-rate caps; using measured %s fps",
-                    source.source_id,
-                    round(decode_fps),
+                    "source has variable-rate caps; using measured %s fps: %s", round(decode_fps), source.ref
                 )
             tracks = [t for t in self._tracks.values() if t.source_id == source.source_id]
             # The probe stamps frames with time.monotonic() (cheap, immune to clock steps); clients need
@@ -744,6 +833,14 @@ class MediaEngine:
 
 # A decode rate over the 1 s window is trustworthy once the source has been connected this long.
 _VFR_SETTLE_S = 2.0
+
+# Source transitions an operator should notice stand out by level, so a log filter on WARNING and above
+# shows outages without the routine CONNECTING/CONNECTED churn.
+_LOG_LEVEL_BY_STATE = {
+    ChannelState.RECONNECTING: logging.WARNING,
+    ChannelState.RESTARTING: logging.WARNING,
+    ChannelState.DISCONNECTED: logging.ERROR,
+}
 
 
 def _check_link(result: Gst.PadLinkReturn, what: str) -> None:

@@ -221,7 +221,8 @@ class ReceiverPeer:
         return GLib.SOURCE_REMOVE
 
     def _on_ice(self, _w: Gst.Element, mline: int, candidate: str) -> None:
-        self.browser.to_service("add_ice", self.session_id, mline, candidate)
+        if self.browser.ice_enabled:
+            self.browser.to_service("add_ice", self.session_id, mline, candidate)
 
     def add_ice(self, mline: int, candidate: str) -> bool:
         self.webrtc.emit("add-ice-candidate", mline, candidate)
@@ -237,13 +238,16 @@ class FakeBrowser:
         self.service = None  # set after MediaService is constructed (router is a constructor argument)
         self.peers: dict[str, ReceiverPeer] = {}
         self.auto_answer = True
+        # False: answer offers but exchange no ICE candidates in either direction, so the peer connection
+        # never reaches DTLS. Models a browser that left (tab closed, WS reconnect) mid-handshake.
+        self.ice_enabled = True
         self.errors: list[BaseException] = []
 
     async def route(self, event: object) -> None:
         """MediaService signal_router: deliver server signaling to the right peer on the GLib thread."""
         if isinstance(event, SdpOfferEvent):
             GLib.idle_add(self._offer, event)
-        elif isinstance(event, IceCandidateEvent):
+        elif isinstance(event, IceCandidateEvent) and self.ice_enabled:
             GLib.idle_add(self._ice, event)
         # Track/session state is routed too (it reaches the browser in production); the tests read it
         # from the event tap instead.
