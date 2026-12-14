@@ -102,6 +102,18 @@ class PeerSession:
         # transportsendbin's RTP block; that block never comes back, so a later DISCONNECTED does not reset
         # this. The engine keeps TrackBin output gated until then.
         self.transport_ready = False
+        # Candidates must not reach the client before the session's first offer: the browser can add a
+        # remote candidate only to a peer connection that has applied an offer, so it drops earlier ones,
+        # and webrtcbin gathers once per session, so nothing replaces them (ICE then stays `new` for good).
+        # Gathering starts on set-local-description, but the offer then still waits for the GLib thread
+        # while candidates leave webrtcbin's thread directly; a burst of subscribes (a page reload) delays
+        # the offer enough for every candidate to overtake it. Until the first offer is out, candidates are
+        # therefore routed through the GLib thread and held here.
+        # `_offer_published` is read on webrtcbin's thread without a lock (a bool load is atomic under the
+        # GIL). It is set only after the offer event is queued, so a candidate that sees True is queued
+        # behind the offer; one that sees False takes the GLib path and is held or queued behind it.
+        self._offer_published = False
+        self._held_candidates: list[tuple[int, str]] = []
 
         self.webrtc = Gst.ElementFactory.make("webrtcbin", f"webrtc-{session_id}")
         if self.webrtc is None:
@@ -205,6 +217,11 @@ class PeerSession:
         self.phase_since = time.monotonic()
         self.offers_sent += 1
         self._post_event(SdpOfferEvent(self.session_id, sdp_text, mapping, revision))
+        if not self._offer_published:
+            held, self._held_candidates = self._held_candidates, []
+            for mline_index, candidate in held:
+                self._post_event(IceCandidateEvent(self.session_id, mline_index, candidate))
+            self._offer_published = True
 
     def set_remote_description(self, sdp_text: str, negotiation_revision: int) -> bool:
         """Apply the browser's answer. Returns False (and changes nothing) for a stale revision."""
@@ -261,6 +278,7 @@ class PeerSession:
         if self.closed:
             return
         self.closed = True
+        self._held_candidates.clear()
         self.stop()
         # The probes hold a bound method of this object: drop them so the cycle through C is broken.
         for pad, probe_id in self._inbound_probes:
@@ -284,8 +302,20 @@ class PeerSession:
             self.request_negotiation()
 
     def _on_ice_candidate(self, _webrtc: Gst.Element, mline_index: int, candidate: str) -> None:
-        # Pure data, no graph work: straight to asyncio (threading doc §4.2).
-        self._post_event(IceCandidateEvent(self.session_id, mline_index, candidate))
+        # Pure data, no graph work: straight to asyncio (threading doc §4.2) once the first offer is out;
+        # before that, through the GLib thread so it cannot overtake the offer (see _offer_published).
+        if self._offer_published:
+            self._post_event(IceCandidateEvent(self.session_id, mline_index, candidate))
+        else:
+            self._post(self._candidate_before_offer, mline_index, candidate)
+
+    def _candidate_before_offer(self, mline_index: int, candidate: str) -> None:
+        if self.closed:
+            return
+        if self._offer_published:  # the offer went out while this candidate waited for the GLib thread
+            self._post_event(IceCandidateEvent(self.session_id, mline_index, candidate))
+        else:
+            self._held_candidates.append((mline_index, candidate))
 
     def _on_connection_state(self, webrtc: Gst.Element, _pspec: object) -> None:
         state = _SESSION_STATE.get(webrtc.get_property("connection-state"), "NEW")
