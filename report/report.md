@@ -35,7 +35,7 @@ Constraint: one laptop without a discrete GPU, so CPU bounds throughput.
 | 4 | One process, one pipeline. A GLib thread owns every graph change. asyncio talks to it via `GLib.idle_add` + future, the GLib thread replies via `call_soon_threadsafe`. Streaming-thread callbacks only post. A heartbeat flags `STALLED` | No locks, no frames in Python; but a native hang stops all video until restart. Not a process per camera: one peer connection cannot carry tracks from several processes |
 | Bonus | New `rtsp_url`/`path` rebuilds only that ingest; a new camera FPS/resolution ceiling applies to open tiles; incidents shown as toasts | — |
 
-**Verification:** 229 tests pass in the GStreamer image ([pytest.log](demo/logs/pytest.log)), covering real `webrtcbin` negotiation, RTSP reconnects and a regression test for a teardown deadlock. The 600 s soak is opt-in. A scripted browser run recorded the [demo](demo/demo.mp4).
+**Verification:** 229 tests pass in the GStreamer image ([pytest.log](demo/logs/pytest.log)), covering real `webrtcbin` negotiation, RTSP reconnects and a regression test for a teardown deadlock. The 600 s soak is opt-in. A scripted browser run produced the [screenshots](demo/screenshots/) and [backend log](demo/logs/backend-full-flow.log) of the full flow.
 
 ## 4. Measured results
 
@@ -47,7 +47,7 @@ Constraint: one laptop without a discrete GPU, so CPU bounds throughput.
 | FPS per channel, 600 s soak (4 cameras, 2 sessions, 8 tiles, 360p5–1080p30) | Worst 10 s deviation 0.3–2.1%; encode p95 2.5–9.7 ms; 0 errors, reconnects or drops | [`test_soak.py`](../docs/results-and-operations.md#32-per-channel-fps-and-latency-600-s-soak), 12-12 |
 | FPS per tile in Chrome (2x2, 720p15) | 15.0 fps on all 4 tiles, 0 dropped, 0 freezes | [latency-2x2.log](demo/logs/latency-2x2.log) |
 | Latency | Source-to-display **p50 173 ms / p95 273 ms**, including the 200 ms RTSP jitter buffer. FPS change visible in 0.06–0.23 s; first frame 0.27 s after the SDP answer | same; [timings](../docs/gstreamer_multicamera_webrtc_architecture.md#92-functional-timings-test-suite-x264) |
-| Failure handling | Publisher stopped → Reconnecting in 0.4 s → Disconnected 12.9 s later; restarted → Connected in 14.4 s (next backoff slot) | [demo-steps.log](demo/logs/demo-steps.log) |
+| Failure handling | Publisher stopped → Reconnecting 0.26 s after the first read error → Disconnected after 5 failed attempts, 15.1 s later; publisher restarted → Connected at the next retry, 16.7 s after Disconnected | [backend-full-flow.log](demo/logs/backend-full-flow.log) |
 | CPU / GPU / memory | Decode of the 4 sources: 0.9 cores. Backend RSS ~580 MiB with 4 tiles. Soak growth +21.4 / +33.5 MB per 10 min: **over the 20 MB target**; it reproduces with plain `gst-launch` decoding of the looped files | |
 
 The 12-14 runs shared the host with another backend instance decoding 8 cameras (~2.4 cores; host CPU 94%). The latency above is therefore an upper bound for an idle host, and in the demo `door` shows 25–28 fps instead of 30.

@@ -9,6 +9,7 @@ Multi-camera monitoring system: RTSP cameras are ingested and decoded with GStre
 | [report/report.md](report/report.md) | Assessment report (2 pages): assignment, problem analysis, approach, measured results, limitations |
 | [report/ai-usage-log.md](report/ai-usage-log.md) | AI tools, models, versions, the main conversations and what the candidate verified |
 | [report/ai-Retrospective.txt](report/ai-Retrospective.txt) | AI retrospective: where AI helped, what was verified by hand, where AI fell short |
+| [report/sources.md](report/sources.md) | Documentation of the main GStreamer elements, with access date |
 | [report/demo/screenshots/](report/demo/screenshots/) | One screenshot per demo step: registration, 2x2 grid, per-tile FPS change, failure and recovery, live config change, events, latency run |
 | [report/demo/logs/](report/demo/logs/) | Execution logs, listed below |
 | [report/demo/scripts/](report/demo/scripts/) | Scripts that drove the demo and the latency run (Playwright, clock publisher, CPU sampler) |
